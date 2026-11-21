@@ -361,3 +361,13 @@ describe('web.9.6 (3) Les contrastes élevés', () => {
     expect(choix?.className).toContain('forced-colors:has-[:checked]:bg-[Highlight]')
   })
 })
+
+describe('web.9.6 Le détail d’un joueur du classement', () => {
+  it('dit « pas encore joué » sans partie, et met « games » au pluriel dès 0 en anglais', () => {
+    expect(TEXTES.fr.ligue.detail('0', 0)).toBe('pas encore joué ce mois-ci')
+    expect(TEXTES.en.ligue.detail('0', 0)).toBe('no game yet this month')
+    expect(TEXTES.en.ligue.detail('6', 1)).toBe('average 6 · 1 game')
+    expect(TEXTES.en.ligue.detail('5,5', 2)).toBe('average 5,5 · 2 games')
+    expect(TEXTES.fr.ligue.detail('6', 1)).toMatch(/^moyenne 6 · 1\spartie$/)
+  })
+})

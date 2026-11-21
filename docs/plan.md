@@ -1992,6 +1992,23 @@ Une PR (branche `web-9-6-corrections`, empilée sur web.9.6.0). 504 tests (4 de 
   en appliquant ces règles hors de leur `@media` : éteint, rail sombre bordé de blanc ; activé, rail en couleur de
   sélection. **À vérifier par l'utilisateur** dans le vrai mode : Paramètres > Accessibilité > Thèmes de contraste.
 
+**Ajouté le même jour, après une phase de tests sur téléphone** (demandée par l'utilisateur : « en te concentrant sur
+la partie mobile », seulement ce qui a un vrai impact). Jouées dans le navigateur intégré en mode téléphone (375 × 812
+et 360, tactile simulé ; sombre, clair, anglais), avec le serveur en local : une première visite, la partie du jour et
+son bonus, les résultats et les quatre onglets, un profil, le classement public, une ligue, l'invitation reçue sans
+profil, la partie libre. Aucun bug, aucun débordement, aucune erreur. L'utilisateur a demandé d'ajouter à la PR :
+
+- **Le clavier des chiffres** pour le numéro d'un département d'outre-mer (`inputMode="numeric"`, prop `clavier` de
+  `Saisie`) : le téléphone ouvrait le clavier des lettres, environ un jour sur quatre.
+- **« pas encore joué ce mois-ci » / « no game yet this month »** sous un membre sans partie, au lieu de « moyenne 0 ·
+  0 partie » ; et « games » au pluriel dès 0 en anglais.
+- **Pas de « Supprimer mon profil » dans la fenêtre d'invitation** (prop `suppression` de `ProfilReglages`) : il
+  tombait juste au-dessus de « Rejoindre la ligue ». Il reste dans les réglages.
+
+505 tests (un de plus, et deux tests complétés). **À vérifier sur un vrai téléphone** : dans la partie du jour, les
+suggestions s'affichent sous la saisie, à mi-hauteur ; sur iPhone, le clavier pourrait en cacher une partie (le
+navigateur intégré ne simule pas le clavier). Sans gravité : un début de nom qui ne désigne qu'une région suffit.
+
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 
 Relevées en relisant le code après web.6. Le bug du changement de jour a été corrigé tout de suite (PR #9, étiquette

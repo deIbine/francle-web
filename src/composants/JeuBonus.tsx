@@ -236,6 +236,7 @@ export function JeuBonus({ bonus, onChanger, focaliser = false, demandeListe = 0
           bouton={textes.bonus.repondre}
           desactive={modeChoix && choisi === undefined}
           demandeFocus={demandeFocus}
+          clavier={bonus.question === 'numero' ? 'numeric' : 'text'}
         />
       )}
 

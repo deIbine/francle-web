@@ -18,8 +18,10 @@ const BOUTON_DANGER = `${FORME_BOUTON} bg-danger`
 const BOUTON_DISCRET = 'self-start text-sm underline hover:text-texte'
 const CHAMP = 'w-full rounded border border-bord bg-fond px-2 py-1.5'
 
-// enVue (depuis web.9.4.3) : le bloc est amené à l'écran, et le curseur mis dans le champ du pseudo
-export function ProfilReglages({ enVue = false }: { enVue?: boolean }) {
+// enVue (depuis web.9.4.3) : le bloc est amené à l'écran, et le curseur mis dans le champ du pseudo.
+// suppression (depuis web.9.6) : faux dans la fenêtre d'invitation, où « Supprimer mon profil », juste au-dessus de
+// « Rejoindre la ligue », tombait sous le doigt au moment où l'on vient de créer son profil. Il reste dans les réglages
+export function ProfilReglages({ enVue = false, suppression = true }: { enVue?: boolean; suppression?: boolean }) {
   const textes = useTextes()
   const bloc = useRef<HTMLFieldSetElement>(null)
   useEffect(() => {
@@ -151,9 +153,11 @@ export function ProfilReglages({ enVue = false }: { enVue?: boolean }) {
               </div>
             </div>
           ) : (
-            <button type="button" className={BOUTON_DISCRET} onClick={() => setConfirmation(true)}>
-              {textes.profil.supprimer}
-            </button>
+            suppression && (
+              <button type="button" className={BOUTON_DISCRET} onClick={() => setConfirmation(true)}>
+                {textes.profil.supprimer}
+              </button>
+            )
           )}
         </>
       ) : (

@@ -2453,3 +2453,24 @@ classement (web.9.4.2), la ligue et l'invitation (web.9.4.3).
 - **Comment le faire** : ajouter `*,*::after{transition:none!important}` avant de mesurer, ou montrer le panneau.
 - **Comment le penser** : une mesure surprenante dans un navigateur automatisé : se demander d'abord si la page est
   vraiment affichée (animations, `requestAnimationFrame`), avant de soupçonner le code.
+
+### Le clavier du téléphone se choisit par `inputmode`
+
+- **Pourquoi** : la question du numéro (outre-mer, 971 à 976) ouvrait le clavier des lettres sur téléphone ; il
+  fallait basculer sur les chiffres à chaque fois, environ un jour sur quatre.
+- **Comment le faire** : `inputMode="numeric"` sur le champ (en HTML, l'attribut `inputmode`). Pour le repérer :
+  `document.activeElement.inputMode` dans la console, sur le champ concerné. Ne pas prendre `type="number"` : il
+  ajoute des flèches, accepte « 1e3 », et rend une valeur vide pour une saisie qui n'est pas un nombre.
+- **Comment le penser** : sur téléphone, le clavier fait partie de l'interface. Pour chaque champ, se demander ce
+  qu'on y tape (chiffres, e-mail, adresse) et le dire au navigateur (`inputmode`, `enterkeyhint`, `autocomplete`).
+
+### Un test sur téléphone : trier par l'impact
+
+- **Pourquoi** : une passe de tests trouve toujours quelque chose ; le 18 novembre, cela avait donné sept PR de
+  détails, toutes fermées.
+- **Comment le faire** : jouer les vrais parcours (première visite, partie, bonus, résultats, profil, invitation) en
+  mode téléphone, avec le serveur en local (`.claude/launch.json` : `serveur-local` et `site-serveur-local`, le site
+  sur le port 5173, le seul que le serveur local accepte). Puis, pour chaque constat : combien de joueurs, combien de
+  fois, sur quelle action ?
+- **Comment le penser** : le clavier du numéro touche tous les joueurs sur téléphone, un jour sur quatre : à faire.
+  Un pluriel anglais ne touche que quelques membres de ligue en anglais : à faire seulement si on le demande.
