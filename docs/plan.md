@@ -100,7 +100,7 @@ l'autre, et le web n'a plus à rester égal au Java.
    Cloudflare Workers + D1, dans `serveur/` du même dépôt), web.9.3 des ligues entre amis et un classement public
    protégé. Détail plus bas dans « Les statistiques des joueurs (web.9) ».
 
-## Où on en est (mis à jour le 21 novembre 2026 : web.9.4 en ligne ; le checkup du 18 novembre annulé, puis repris en web.9.6, voir « Les corrections du 21 novembre 2026 (web.9.6) »)
+## Où on en est (mis à jour le 21 novembre 2026 : web.9.6 en ligne, voir « Les corrections du 21 novembre 2026 (web.9.6) »)
 
 ### À faire sur le PC (rien depuis le 9 novembre 2026)
 
@@ -449,8 +449,19 @@ squash le 18 octobre 2026 sur l'accord de l'utilisateur, étiquettes `web-7.8` �
     `Cache-Control: no-store`, la nouvelle version). Étiquette annotée `web-9.4` sur `4778981` ; les quatre branches supprimées en local
     et sur GitHub. Ces notes : PR web.9.4.5, sans étiquette.
   - **web.9.6 Les corrections du 21 novembre 2026** : les trois constats gardés du checkup annulé du 18 novembre (le
-    classement ancien, l'en-tête à 360 pixels, les contrastes élevés). Notés par web.9.6.0 (sans étiquette), codés
-    dans une seule PR web.9.6 (détail dans « Fait à web.9.6 »), étiquette `web-9.6` prévue à la fusion.
+    classement ancien, l'en-tête à 360 pixels, les contrastes élevés), puis, après une phase de tests sur téléphone, le
+    clavier des chiffres, un membre sans partie et l'invitation (détail dans « Fait à web.9.6 »). **Fusionnées en
+    squash le même jour**, sur l'accord de l'utilisateur (« Fusionne, étiquette, supprimer ») : `836dc3a` (#104, les
+    notes web.9.6.0, sans étiquette), puis #105 reposée sur `main` (`git rebase --onto origin/main <ancienne pointe>
+    <branche>`, contenu inchangé, CI attendue) : `f376e4d` (#105) ; arbres identiques à chaque fusion. Étiquette
+    annotée `web-9.6` sur `f376e4d` ; les deux branches supprimées en local et sur GitHub ; site et Worker publiés par
+    la CI. Ces notes : PR web.9.6.1, sans étiquette.
+  - **Encore à vérifier par l'utilisateur** (web.9.6) : le vrai mode contrastes élevés de Windows (Paramètres >
+    Accessibilité > Thèmes de contraste, puis les réglages du jeu) ; sur un vrai téléphone, surtout un iPhone, si les
+    suggestions de la saisie restent visibles au-dessus du clavier dans la partie du jour.
+  - **Un test fragile en CI** : « Supprimer son profil » (`Profil.test.tsx`) a encore échoué une fois sur #105 (le
+    bouton pas apparu dans la seconde que laisse `findByRole`), puis passé à la relance ; jamais vu sur le PC. Si cela
+    revient : lui laisser plus de temps (`{ timeout: 5000 }`).
   - **Encore à faire par l'utilisateur** : ranger la clé de modération (« Ce qui revient à l'utilisateur » dans la
     section web.9.3) ; essayer la ligue en vrai, entre amis, sur téléphone ; surveiller les signalements. Ensuite,
     la prochaine étape est à choisir avec l'utilisateur.
@@ -1978,7 +1989,7 @@ L'utilisateur : « Note-les, puis lance les corrections ».
 
 ### Fait à web.9.6 (le 21 novembre 2026)
 
-Une PR (branche `web-9-6-corrections`, empilée sur web.9.6.0). 504 tests (4 de plus), lint, types et build passent ;
+Une PR (#105, branche `web-9-6-corrections`, empilée sur web.9.6.0, #104). 504 tests (4 de plus), lint, types et build passent ;
 `npm run verifier:navigateur` : 26 écrans, 0 problème.
 
 - **(1)** `useClassement.ts` : redemandé à clé égale à chaque ouverture de la fenêtre (le contexte `FenetreOuverte`
