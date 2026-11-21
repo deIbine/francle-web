@@ -64,6 +64,8 @@ describe('L’outre-mer : le numéro', () => {
     const joueur = afficher(bonus())
     expect(screen.getByText('Quel est le numéro de la Guadeloupe ?')).toBeDefined()
     const champ = screen.getByRole('combobox', { name: 'Ta réponse' })
+    // web.9.6 : le clavier des chiffres sur téléphone
+    expect(champ.getAttribute('inputmode')).toBe('numeric')
     await joueur.type(champ, 'Guadeloupe{Enter}')
     expect(screen.getByText('Écris un numéro de département, par exemple 971.')).toBeDefined()
     await joueur.clear(champ)

@@ -428,7 +428,9 @@ const fr = {
     points: 'Points',
     toi: '(toi)',
     // sous le pseudo, en petit (depuis web.9.3.4, plus de colonne à part : le mot « moyenne » dit ce qu'est ce nombre)
-    detail: (moyenne: string, parties: number) => `moyenne ${moyenne} · ${parties}\u00a0partie${parties > 1 ? 's' : ''}`,
+    // sans partie (un membre qui n'a pas encore joué du mois) : « moyenne 0 · 0 partie » ne disait rien (web.9.6)
+    detail: (moyenne: string, parties: number) =>
+      parties === 0 ? 'pas encore joué ce mois-ci' : `moyenne ${moyenne} · ${parties}\u00a0partie${parties > 1 ? 's' : ''}`,
     inviter: 'Inviter des amis',
     codeLigue: (code: string) => `Code\u00a0: ${code}`,
     envoyerLien: 'Envoyer le lien 🔗',
@@ -919,7 +921,9 @@ const en: Textes = {
     joueur: 'Player',
     points: 'Points',
     toi: '(you)',
-    detail: (moyenne: string, parties: number) => `average ${moyenne} · ${parties} game${parties > 1 ? 's' : ''}`,
+    // en anglais, le pluriel commence à 0 (« 0 games »), contrairement au français ; sans partie, une phrase (web.9.6)
+    detail: (moyenne: string, parties: number) =>
+      parties === 0 ? 'no game yet this month' : `average ${moyenne} · ${parties} game${parties === 1 ? '' : 's'}`,
     inviter: 'Invite friends',
     codeLigue: (code: string) => `Code: ${code}`,
     envoyerLien: 'Send the link 🔗',

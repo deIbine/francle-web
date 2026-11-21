@@ -75,7 +75,7 @@ export function RejoindreLigue({ code }: { code: string }) {
       {profilCreeIci && (
         <>
           {profil === undefined && <p className="text-sm">{textes.ligue.invitation.creerProfil}</p>}
-          <ProfilReglages />
+          <ProfilReglages suppression={false} />
         </>
       )}
       {profil === undefined ? null : rejointe !== undefined ? (

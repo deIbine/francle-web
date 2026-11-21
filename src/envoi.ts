@@ -79,6 +79,10 @@ export function synchroniser(): Promise<void> {
   return file
 }
 
+// annoncé à la page quand des parties viennent d'arriver au profil (depuis web.9.6) : le classement ouvert se redemande
+// (useClassement.ts), pour montrer la partie qu'on vient de jouer
+export const PARTIES_AU_PROFIL = 'francle-parties-au-profil'
+
 // les parties finies pas encore reçues par le profil, par morceaux, comme les parties anonymes. Si le serveur ne
 // reconnaît plus le code (401 : profil effacé, ou repris sur un autre appareil), le site l'oublie (profil.ts)
 async function envoyerAuProfil(): Promise<void> {
@@ -102,6 +106,7 @@ async function envoyerAuProfil(): Promise<void> {
       return
     }
     marquerEnvoyeesAuProfil(profil.id, morceau)
+    window.dispatchEvent(new Event(PARTIES_AU_PROFIL))
   }
 }
 

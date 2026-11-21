@@ -35,7 +35,7 @@ function Choix<T extends string>(props: {
         {(Object.entries(props.choix) as [T, string][]).map(([valeur, libelle]) => (
           <label
             key={valeur}
-            className="cursor-pointer rounded-md px-3 py-1 text-discret has-[:checked]:bg-francle-fonce has-[:checked]:font-semibold has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-francle-fonce"
+            className={`cursor-pointer rounded-md px-3 py-1 text-discret has-[:checked]:bg-francle-fonce has-[:checked]:font-semibold has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-francle-fonce ${CHOIX_CONTRASTE}`}
           >
             <input
               type="radio"
@@ -54,7 +54,17 @@ function Choix<T extends string>(props: {
 
 // une case à cocher, dessinée en interrupteur, avec une phrase d'explication sous son nom. La vraie case reste là,
 // invisible (sr-only) : « peer » permet au dessin qui la suit de changer d'apparence quand elle est cochée
-// (peer-checked:) ou qu'elle a le focus du clavier (peer-focus-visible:)
+// (peer-checked:) ou qu'elle a le focus du clavier (peer-focus-visible:).
+//
+// Contrastes élevés (Windows, depuis web.9.6) : le système y remplace les couleurs de fond par la sienne, et le rail et
+// son rond disparaissaient tous deux : on ne voyait plus si l'interrupteur était activé. forced-colors: ne s'applique
+// que dans ce mode ; forced-color-adjust-none y garde nos couleurs, prises parmi celles du système (Canvas le fond,
+// CanvasText le texte, Highlight la sélection), qui suivent le thème de contraste choisi par le joueur
+const INTERRUPTEUR_CONTRASTE =
+  'forced-colors:forced-color-adjust-none forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[Canvas] forced-colors:after:top-[3px] forced-colors:after:left-[3px] forced-colors:after:bg-[CanvasText] forced-colors:peer-checked:border-[Highlight] forced-colors:peer-checked:bg-[Highlight] forced-colors:peer-checked:after:bg-[HighlightText]'
+// le choix actif d'un groupe, dans le même mode : en couleur de sélection, et non plus seulement en gras
+const CHOIX_CONTRASTE =
+  'forced-colors:forced-color-adjust-none forced-colors:text-[CanvasText] forced-colors:has-[:checked]:bg-[Highlight] forced-colors:has-[:checked]:text-[HighlightText]'
 function Case(props: { libelle: string; aide: string; coche: boolean; onChanger: (coche: boolean) => void }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3">
@@ -71,7 +81,7 @@ function Case(props: { libelle: string; aide: string; coche: boolean; onChanger:
       {/* l'interrupteur : un rail, et un rond (after:) qui glisse à droite quand la case est cochée */}
       <span
         aria-hidden="true"
-        className="relative h-6 w-10 shrink-0 rounded-full bg-bord transition-colors peer-checked:bg-francle-fonce peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-francle-fonce after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
+        className={`relative h-6 w-10 shrink-0 rounded-full bg-bord transition-colors peer-checked:bg-francle-fonce peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-francle-fonce after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4 ${INTERRUPTEUR_CONTRASTE}`}
       />
     </label>
   )

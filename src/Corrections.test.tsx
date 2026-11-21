@@ -1,6 +1,6 @@
 /*
 Les tests des corrections relevées le 29 octobre 2026 (web.7.18), puis le 30 octobre 2026 (web.7.19, à la fin du
-fichier), voir docs/plan.md : un test par point qui se vérifie dans le faux navigateur (jsdom). Les points de pure mise
+fichier), et le 21 novembre 2026 (web.9.6, tout à la fin ; le classement à jour est dans Public.test.tsx), voir docs/plan.md : un test par point qui se vérifie dans le faux navigateur (jsdom). Les points de pure mise
 en page (la place du chargement de la carte, les noms longs du tableau) se vérifient à l'œil, dans un vrai navigateur.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -335,5 +335,39 @@ describe('web.7.19 (7) Les barres des statistiques', () => {
     const stats = screen.getByRole('dialog', { name: 'Statistiques' })
     expect(within(stats).getByRole('img', { name: '0 victoire en 1 essai' })).toBeDefined()
     expect(within(stats).getAllByRole('img', { name: /victoire/ })).toHaveLength(6)
+  })
+})
+
+// web.9.6 (2) et (3) : jsdom ne mesure rien et ne connaît pas les contrastes élevés. Ces tests disent seulement que les
+// règles sont posées ; leur effet a été vérifié dans le navigateur intégré (l'en-tête mesuré à 360 pixels, les règles
+// des contrastes élevés appliquées hors de leur @media)
+describe('web.9.6 (2) L’en-tête à 360 pixels', () => {
+  it('passe le numéro sous le titre sous 375 pixels', () => {
+    render(<App />)
+    const numero = screen.getByRole('heading', { level: 1 }).querySelector('span')
+    expect(numero?.textContent).toMatch(/^n°\s2$/)
+    expect(numero?.className).toContain('max-[375px]:block')
+  })
+})
+
+describe('web.9.6 (3) Les contrastes élevés', () => {
+  it('dessinent les interrupteurs et les choix actifs avec les couleurs du système', async () => {
+    const joueur = demarrer()
+    await joueur.click(screen.getByRole('button', { name: 'Ouvrir les réglages' }))
+    const fenetre = screen.getByRole('dialog', { name: 'Réglages' })
+    const rail = within(fenetre).getByRole('checkbox', { name: /Rotation/ }).nextElementSibling
+    expect(rail?.className).toContain('forced-colors:peer-checked:bg-[Highlight]')
+    const choix = within(fenetre).getByRole('radio', { name: 'Sombre' }).closest('label')
+    expect(choix?.className).toContain('forced-colors:has-[:checked]:bg-[Highlight]')
+  })
+})
+
+describe('web.9.6 Le détail d’un joueur du classement', () => {
+  it('dit « pas encore joué » sans partie, et met « games » au pluriel dès 0 en anglais', () => {
+    expect(TEXTES.fr.ligue.detail('0', 0)).toBe('pas encore joué ce mois-ci')
+    expect(TEXTES.en.ligue.detail('0', 0)).toBe('no game yet this month')
+    expect(TEXTES.en.ligue.detail('6', 1)).toBe('average 6 · 1 game')
+    expect(TEXTES.en.ligue.detail('5,5', 2)).toBe('average 5,5 · 2 games')
+    expect(TEXTES.fr.ligue.detail('6', 1)).toMatch(/^moyenne 6 · 1\spartie$/)
   })
 })

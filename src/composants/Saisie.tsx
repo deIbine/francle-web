@@ -34,9 +34,21 @@ interface Props {
   desactive?: boolean
   // augmente de 1 chaque fois que le champ doit prendre le focus du clavier (un département vient d'être choisi)
   demandeFocus?: number
+  // le clavier du téléphone (depuis web.9.6) : « numeric » pour le numéro d'un département d'outre-mer (971 à 976).
+  // Sans cela, le téléphone ouvre le clavier des lettres, et il faut basculer sur les chiffres à chaque fois
+  clavier?: 'text' | 'numeric'
 }
 
-export function Saisie({ suggerer, onProposer, etiquette, exemple, bouton, desactive = false, demandeFocus = 0 }: Props) {
+export function Saisie({
+  suggerer,
+  onProposer,
+  etiquette,
+  exemple,
+  bouton,
+  desactive = false,
+  demandeFocus = 0,
+  clavier = 'text',
+}: Props) {
   const textes = useTextes()
   // useState : une valeur que React garde d'un affichage à l'autre. Quand on la change avec la fonction set…,
   // React rappelle le composant et met l'écran à jour
@@ -130,6 +142,9 @@ export function Saisie({ suggerer, onProposer, etiquette, exemple, bouton, desac
         aria-activedescendant={choisie >= 0 && choisie < liste.length ? idOption(choisie) : undefined}
         placeholder={exemple ?? textes.saisieExemple}
         autoComplete="off"
+        // inputMode, et non type="number" : ce dernier ajoute des flèches, accepte « 1e3 », et rend une valeur vide
+        // pour une saisie qui n'est pas un nombre. inputMode ne change que le clavier affiché
+        inputMode={clavier}
         disabled={desactive}
         value={texte}
         onChange={(evenement) => {

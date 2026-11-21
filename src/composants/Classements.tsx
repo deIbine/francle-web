@@ -59,7 +59,8 @@ export function Classements({ aujourdhui }: Props) {
       type="button"
       aria-pressed={vue === nom}
       onClick={() => setVue(nom)}
-      className="flex-1 rounded-md px-3 py-1 text-sm text-discret aria-pressed:bg-francle-fonce aria-pressed:font-semibold aria-pressed:text-white"
+      // en contrastes élevés (depuis web.9.6), le bouton enfoncé en couleur de sélection, comme les choix des réglages
+      className="flex-1 rounded-md px-3 py-1 text-sm text-discret aria-pressed:bg-francle-fonce aria-pressed:font-semibold aria-pressed:text-white forced-colors:forced-color-adjust-none forced-colors:text-[ButtonText] forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]"
     >
       {libelle}
     </button>
