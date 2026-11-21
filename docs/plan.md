@@ -100,7 +100,7 @@ l'autre, et le web n'a plus à rester égal au Java.
    Cloudflare Workers + D1, dans `serveur/` du même dépôt), web.9.3 des ligues entre amis et un classement public
    protégé. Détail plus bas dans « Les statistiques des joueurs (web.9) ».
 
-## Où on en est (mis à jour le 21 novembre 2026 : web.9.4 en ligne ; le checkup du 18 novembre annulé, voir « Le checkup du 18 novembre 2026 (annulé) »)
+## Où on en est (mis à jour le 21 novembre 2026 : web.9.4 en ligne ; le checkup du 18 novembre annulé, puis repris en web.9.6, voir « Les corrections du 21 novembre 2026 (web.9.6) »)
 
 ### À faire sur le PC (rien depuis le 9 novembre 2026)
 
@@ -448,6 +448,9 @@ squash le 18 octobre 2026 sur l'accord de l'utilisateur, étiquettes `web-7.8` �
     dernière, qui publie le tout (site et Worker publiés ; vérifié ensuite : le classement public en ligne répond
     `Cache-Control: no-store`, la nouvelle version). Étiquette annotée `web-9.4` sur `4778981` ; les quatre branches supprimées en local
     et sur GitHub. Ces notes : PR web.9.4.5, sans étiquette.
+  - **web.9.6 Les corrections du 21 novembre 2026** : les trois constats gardés du checkup annulé du 18 novembre (le
+    classement ancien, l'en-tête à 360 pixels, les contrastes élevés). Notés par web.9.6.0 (sans étiquette), codés
+    dans une seule PR web.9.6, étiquette `web-9.6` prévue à la fusion.
   - **Encore à faire par l'utilisateur** : ranger la clé de modération (« Ce qui revient à l'utilisateur » dans la
     section web.9.3) ; essayer la ligue en vrai, entre amis, sur téléphone ; surveiller les signalements. Ensuite,
     la prochaine étape est à choisir avec l'utilisateur.
@@ -1942,6 +1945,36 @@ redemandé, il refait la même vérification et dit « rien de nouveau » s'il n
 
 Le reste relevé ce jour-là (écrans de 320 pixels, pseudos de 20 lettres larges sans espace, texte agrandi à 200 % sur
 téléphone, petits textes) est jugé pointilleux : ne pas le reproposer, sauf si l'utilisateur le demande.
+
+**Repris le 21 novembre 2026** : voir « Les corrections du 21 novembre 2026 (web.9.6) ».
+
+## Les corrections du 21 novembre 2026 (web.9.6)
+
+Demandé par l'utilisateur le 21 novembre 2026, après la mise à jour du PC : « un checkup de bugs, de problèmes
+d'interfaces, et de petites améliorations ». Le code n'avait pas bougé depuis le checkup du 18 novembre : la même
+vérification, sans rien modifier (lint, build, **500 tests sur 500** ; les trois constats cherchés dans le code ; l'en-tête
+mesuré dans le navigateur intégré à 360 pixels), ne trouve **rien de nouveau**, et les trois constats sont toujours là :
+
+| # | Constat | Vérifié le 21 novembre 2026 |
+|---|---|---|
+| 1 | **Le classement reste ancien** tant que la page est ouverte (ligue et public) | `useClassement.ts` ne redemande que si la clé change (le mois, le profil, les membres) |
+| 2 | **L'en-tête à 360 pixels** | Au n° 40, les boutons sont à 9 pixels du bord droit (16 à gauche) ; au n° 100 (le 20 janvier 2027), ils le touchent ; au n° 1000, la page défile de côté |
+| 3 | **Contrastes élevés de Windows** : les interrupteurs des réglages invisibles | Aucune règle `forced-colors` dans le code |
+
+### Les décisions (validées le 21 novembre 2026)
+
+L'utilisateur : « Note-les, puis lance les corrections ».
+
+- **Le nom** : web.9.6, et non web.9.5, pris par les PR fermées du checkup annulé (#96 à #102) : deux étapes du même
+  nom prêteraient à confusion.
+- **Un seul lot** (la leçon du 18 novembre) : web.9.6.0 (ces notes, sans étiquette), puis une PR de code web.9.6,
+  étiquette `web-9.6` à la fusion, sur l'accord de l'utilisateur.
+- **(1)** Le classement est redemandé à chaque ouverture de la fenêtre des statistiques, et dès que des parties
+  arrivent au profil ; l'ancien reste affiché jusqu'à la réponse (pas de « Chargement… » qui clignote).
+- **(2)** Sous 375 pixels, le numéro passe sous le titre, en petit.
+- **(3)** En contrastes élevés, l'interrupteur se dessine avec les couleurs du système (rail bordé, rond plein, rail en
+  couleur de sélection quand il est activé). Le même défaut touche les choix côte à côte des réglages (langue, thème,
+  unité) et « Ma ligue » / « Public », où seul le gras distingue le choix actif : corrigés de la même façon.
 
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 
