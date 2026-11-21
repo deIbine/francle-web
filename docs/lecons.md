@@ -2405,3 +2405,51 @@ classement (web.9.4.2), la ligue et l'invitation (web.9.4.3).
 - **Comment le penser** : « attendre A » ne garantit pas « B est fait », même si B part avant A. Dans un test, attendre
   directement ce qu'on va utiliser. C'est le `Thread.sleep` contre `CountDownLatch` de Java : on attend le signal de
   la chose elle-même.
+
+## web.9.6 Les corrections du 21 novembre 2026
+
+### Un checkup redemandé : d'abord « qu'est-ce qui a changé ? »
+
+- **Pourquoi** : le checkup du 18 novembre avait grossi jusqu'à sept PR de détails, toutes fermées. Le 21, le code
+  n'avait pas bougé depuis : refaire une chasse complète aurait retrouvé les mêmes points, ou en aurait inventé de
+  plus pointus.
+- **Comment le faire** : `git log --oneline -5` et les dates des commits disent ce qui a changé ; puis vérifier dans le
+  code chaque constat en attente (`grep` de la règle manquante, lecture de la fonction en cause), et en mesurer un dans
+  le navigateur s'il dépend de l'affichage.
+- **Comment le penser** : un checkup sert les vrais joueurs. Sans changement, la bonne réponse est « rien de nouveau,
+  et voici ce qui attend toujours », en un seul lot.
+
+### Redemander à l'ouverture, sans effacer ce qu'on montre
+
+- **Pourquoi** : le classement n'était redemandé que si sa clé changeait (le mois, les membres). La fenêtre fermée
+  garde ses composants dans la page (un `<dialog>` fermé n'est pas retiré) : rouverte, elle montrait le classement de
+  la première demande, sans la partie qu'on venait de jouer.
+- **Comment le faire** : un contexte React, `FenetreOuverte` (`panneau.ts`), que `Fenetre` donne à son contenu ;
+  `useClassement` le lit et le met dans les dépendances de son effet. L'effet se relance aussi à chaque évènement
+  `francle-parties-au-profil`, envoyé par `envoi.ts` quand le serveur a reçu des parties. La réponse gardée porte sa
+  clé : pendant la nouvelle demande, la clé est toujours la bonne, donc l'ancien classement reste à l'écran. Dans le
+  test, le faux `fetch` attend une promesse qu'on résout à la main : de quoi voir l'écran **pendant** la demande, sans
+  quoi la réponse arrive avant même qu'on regarde.
+- **Comment le penser** : distinguer « ce qu'on demande » (la clé) de « quand on le redemande » (l'ouverture,
+  l'arrivée de données). Changer la clé efface l'écran ; redemander à clé égale le met à jour sans à-coup. En Java, la
+  différence entre vider un cache et le rafraîchir en arrière-plan.
+
+### Les contrastes élevés de Windows : les couleurs du système
+
+- **Pourquoi** : dans ce mode, le système remplace les couleurs de fond par la sienne. L'interrupteur n'était dessiné
+  que par des fonds (le rail, le rond) : tout disparaissait, et on ne savait plus si Rotation était activée.
+- **Comment le faire** : la variante Tailwind `forced-colors:` (la requête `@media (forced-colors: active)`), avec
+  `forced-color-adjust: none` pour garder nos couleurs, prises parmi celles du système : `Canvas`, `CanvasText`,
+  `Highlight`, `HighlightText`, qui suivent le thème de contraste choisi. Pour l'essayer sur le PC : Paramètres >
+  Accessibilité > Thèmes de contraste. Pour le vérifier par script, copier les règles hors de leur `@media` dans une
+  balise `<style>`, puis `getComputedStyle`.
+- **Comment le penser** : tout ce qui n'est dit que par une couleur de fond disparaît dans ce mode ; un état (activé,
+  choisi) doit aussi se voir par une forme, une bordure ou la couleur de sélection du système.
+
+### Une animation bloquée dans un panneau caché
+
+- **Pourquoi** : la première mesure donnait un interrupteur coché… gris. Le panneau du navigateur intégré était caché,
+  la page ne se dessinait pas, et la transition de couleur (`transition-colors`) restait à son début.
+- **Comment le faire** : ajouter `*,*::after{transition:none!important}` avant de mesurer, ou montrer le panneau.
+- **Comment le penser** : une mesure surprenante dans un navigateur automatisé : se demander d'abord si la page est
+  vraiment affichée (animations, `requestAnimationFrame`), avant de soupçonner le code.

@@ -267,14 +267,18 @@ export default function App() {
               <IconeReglages />
             </button>
           </div>
-          {/* whitespace-nowrap : le numéro reste à côté du titre, jamais en dessous */}
+          {/* whitespace-nowrap : le titre ne se coupe jamais. Le numéro reste à côté, sauf sous 375 pixels (depuis web.9.6,
+              max-[375px]:block) : sur les Android de 360 pixels, très courants, « Francle n° 100 » et les boutons
+              touchaient le bord dès le n° 100 (le 20 janvier 2027), et la page défilait de côté au n° 1000 */}
           <h1 className="text-3xl font-bold tracking-wide whitespace-nowrap">
             {textes.titre}
             {onglet === 'jour' && (
               // l'espace hors du span : dans le span, les lecteurs d'écran la perdraient (« Francleno° 3 »)
               <>
                 {' '}
-                <span className="text-base font-normal text-discret">{textes.numero(numero(jour))}</span>
+                <span className="text-base font-normal text-discret max-[375px]:block max-[375px]:text-sm max-[375px]:leading-tight">
+                  {textes.numero(numero(jour))}
+                </span>
               </>
             )}
           </h1>

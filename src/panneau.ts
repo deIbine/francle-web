@@ -12,3 +12,8 @@ import { createContext } from 'react'
 
 // vrai par défaut : une fenêtre hors des panneaux (aide, réglages) est toujours dans la partie affichée de la page
 export const PanneauVisible = createContext(true)
+
+// la fenêtre qui contient ce composant est-elle ouverte, et à l'écran ? (depuis web.9.6) Fenetre la donne à son
+// contenu : le classement, quatre niveaux plus bas, la lit sans qu'on la passe de composant en composant, et se
+// redemande à chaque ouverture (useClassement.ts). Hors de toute fenêtre, vrai
+export const FenetreOuverte = createContext(true)

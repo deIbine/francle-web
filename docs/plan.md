@@ -450,7 +450,7 @@ squash le 18 octobre 2026 sur l'accord de l'utilisateur, étiquettes `web-7.8` �
     et sur GitHub. Ces notes : PR web.9.4.5, sans étiquette.
   - **web.9.6 Les corrections du 21 novembre 2026** : les trois constats gardés du checkup annulé du 18 novembre (le
     classement ancien, l'en-tête à 360 pixels, les contrastes élevés). Notés par web.9.6.0 (sans étiquette), codés
-    dans une seule PR web.9.6, étiquette `web-9.6` prévue à la fusion.
+    dans une seule PR web.9.6 (détail dans « Fait à web.9.6 »), étiquette `web-9.6` prévue à la fusion.
   - **Encore à faire par l'utilisateur** : ranger la clé de modération (« Ce qui revient à l'utilisateur » dans la
     section web.9.3) ; essayer la ligue en vrai, entre amis, sur téléphone ; surveiller les signalements. Ensuite,
     la prochaine étape est à choisir avec l'utilisateur.
@@ -1975,6 +1975,22 @@ L'utilisateur : « Note-les, puis lance les corrections ».
 - **(3)** En contrastes élevés, l'interrupteur se dessine avec les couleurs du système (rail bordé, rond plein, rail en
   couleur de sélection quand il est activé). Le même défaut touche les choix côte à côte des réglages (langue, thème,
   unité) et « Ma ligue » / « Public », où seul le gras distingue le choix actif : corrigés de la même façon.
+
+### Fait à web.9.6 (le 21 novembre 2026)
+
+Une PR (branche `web-9-6-corrections`, empilée sur web.9.6.0). 504 tests (4 de plus), lint, types et build passent ;
+`npm run verifier:navigateur` : 26 écrans, 0 problème.
+
+- **(1)** `useClassement.ts` : redemandé à clé égale à chaque ouverture de la fenêtre (le contexte `FenetreOuverte`
+  de `panneau.ts`, que `Fenetre` donne à son contenu ; fenêtre fermée, rien n'est demandé) et à chaque évènement
+  `francle-parties-au-profil` (envoyé par `envoi.ts` quand le serveur a reçu des parties) ; l'ancien classement reste
+  affiché pendant la demande. Deux tests dans `Public.test.tsx`, qui échouent sur l'ancien code.
+- **(2)** `App.tsx` : sous 375 pixels, le numéro passe sous le titre (`max-[375px]:block`, en `text-sm`). Mesuré dans
+  le navigateur intégré à 360 pixels : les boutons à 16 pixels des deux bords, au n° 40 comme au n° 1000.
+- **(3)** `Reglages.tsx`, `Classements.tsx` : les classes `forced-colors:` (rail bordé en `CanvasText`, rail et rond en
+  `Highlight` / `HighlightText` quand il est activé ; le choix actif en `Highlight`). Vérifié dans le navigateur intégré
+  en appliquant ces règles hors de leur `@media` : éteint, rail sombre bordé de blanc ; activé, rail en couleur de
+  sélection. **À vérifier par l'utilisateur** dans le vrai mode : Paramètres > Accessibilité > Thèmes de contraste.
 
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 

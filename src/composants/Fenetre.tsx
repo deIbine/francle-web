@@ -7,7 +7,7 @@ React décrit l'écran, mais showModal() et close() sont des ordres à donner à
 l'élément lui-même, et useEffect donne l'ordre après chaque affichage où « ouverte » a changé.
  */
 import { useContext, useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
-import { PanneauVisible } from '../panneau.ts'
+import { FenetreOuverte, PanneauVisible } from '../panneau.ts'
 import { useTextes } from '../textes.ts'
 
 interface Props {
@@ -91,7 +91,7 @@ export function Fenetre({ ouverte, onFermer, titre, children, repli, enHaut = fa
             ✕
           </button>
         </header>
-        {children}
+        <FenetreOuverte value={ouverte && visible}>{children}</FenetreOuverte>
       </div>
     </dialog>
   )

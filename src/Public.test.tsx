@@ -12,6 +12,7 @@ import App from './App.tsx'
 import { MODE_DU_JOUR, regionDuNumero } from './domaine/regionDuJour.ts'
 import { tirables } from './domaine/regions.ts'
 import { CLE_PROFIL } from './profil.ts'
+import { PARTIES_AU_PROFIL } from './envoi.ts'
 
 const CLE_MODERATION = 'cle-de-moderation-de-test'
 let base: ReturnType<typeof baseDeTest>
@@ -123,6 +124,52 @@ describe('Le classement public', () => {
     await clavier.click(screen.getByRole('button', { name: 'Ouvrir les réglages' }))
     const reglages = screen.getByRole('dialog', { name: 'Réglages' })
     expect(await within(reglages).findByText(/La modération a retiré ton pseudo du classement public/)).toBeDefined()
+  })
+})
+
+// web.9.6 (1) : avant, le classement restait celui de la première demande tant que la page restait ouverte
+describe('Le classement à jour (web.9.6)', () => {
+  const lignes = (onglet: HTMLElement) =>
+    within(within(onglet).getByRole('table'))
+      .getAllByRole('row')
+      .slice(1)
+      .map((ligne) => ligne.textContent?.slice(0, 4))
+
+  it('est redemandé à chaque ouverture de la fenêtre, l’ancien affiché en attendant', async () => {
+    await joueur('Zoé', 1)
+    const { joueur: clavier, onglet } = await vuePublique()
+    await within(onglet).findByRole('table')
+    expect(lignes(onglet)).toEqual(['1Zoé'])
+    // la fenêtre fermée : un autre joueur finit sa partie ; rien n'est demandé tant qu'elle reste fermée
+    await clavier.click(screen.getByRole('button', { name: 'Fermer' }))
+    await joueur('Tom', 3)
+    // le serveur retient sa réponse jusqu'à repondre() : de quoi voir ce qui s'affiche pendant la demande
+    let repondre = () => {}
+    const retenue = new Promise<void>((resolve) => {
+      repondre = resolve
+    })
+    vi.mocked(fetch).mockImplementation(async (entree, options) => {
+      await retenue
+      return traiter(new Request(entree as string, options), base, new Date(), CLE_MODERATION)
+    })
+    const avant = vi.mocked(fetch).mock.calls.length
+    // rouverte : l'onglet est resté sur le classement public, et l'ancien classement reste affiché pendant la demande
+    await clavier.click(screen.getByRole('button', { name: 'Voir les statistiques' }))
+    const rouvert = within(screen.getByRole('dialog', { name: 'Statistiques' })).getByRole('tabpanel')
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThan(avant))
+    expect(within(rouvert).queryByText('Chargement…')).toBeNull()
+    expect(lignes(rouvert)).toEqual(['1Zoé'])
+    repondre()
+    await waitFor(() => expect(lignes(rouvert)).toEqual(['1Zoé', '2Tom']))
+  })
+
+  it('est redemandé dès que des parties arrivent au profil', async () => {
+    await joueur('Zoé', 1)
+    const { onglet } = await vuePublique()
+    await within(onglet).findByRole('table')
+    await joueur('Tom', 3)
+    window.dispatchEvent(new Event(PARTIES_AU_PROFIL))
+    await waitFor(() => expect(lignes(onglet)).toEqual(['1Zoé', '2Tom']))
   })
 })
 
