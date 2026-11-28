@@ -5,6 +5,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Le lancement à la main (depuis web.9.7.1), sur main : onglet Actions > CI > « Run workflow », ou
+  # « gh workflow run CI --ref main ». Le 28 novembre 2026, GitHub a suspendu le compte quelques instants : les
+  # évènements de ce moment-là (une PR, une fusion) n'ont lancé aucune CI, et GitHub ne les rejoue pas. Ce bouton
+  # relance la vérification ET la publication, sans rien pousser
+  workflow_dispatch:
 
 # Droits minimum : lire le code, et publier sur Pages (le jeton « id-token » prouve à Pages qui publie).
 permissions:
@@ -53,10 +58,11 @@ jobs:
       - run: npm ci
       - run: npm run construire
 
-  # À chaque fusion dans main : la base d'abord (les migrations pas encore appliquées, qui ne font qu'ajouter), puis le
-  # Worker. Les secrets ne sont lus qu'ici : une PR, même venue d'ailleurs, n'y a jamais accès.
+  # À chaque fusion dans main, ou lancé à la main sur main (depuis web.9.7.1) : la base d'abord (les migrations pas
+  # encore appliquées, qui ne font qu'ajouter), puis le Worker. Les secrets ne sont lus qu'ici : une PR, même venue
+  # d'ailleurs, n'y a jamais accès.
   publier-serveur:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: [verifier, serveur]
     runs-on: ubuntu-latest
     # une publication du serveur ne s'interrompt pas au milieu (une migration à moitié faite) : elles passent l'une
@@ -84,11 +90,11 @@ jobs:
       # web.9.7 : le recalcul des points déjà rangés au nouveau barème, UNE SEULE FOIS. Après la publication du Worker :
       # une partie qui arrive pendant le recalcul est déjà comptée au nouveau barème. Le témoin de la base (table
       # recalculs, migration 0005) l'empêche de se refaire, même si la CI est relancée. Étape à retirer dans la PR de
-      # notes d'après fusion (web.9.7.1)
+      # notes qui suivra, après avoir lu « Recalcul fait » dans le journal (web.9.7.2)
       - run: node src/recalculer.ts
 
   publier:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: verifier
     runs-on: ubuntu-latest
     environment:

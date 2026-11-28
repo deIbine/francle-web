@@ -2053,7 +2053,7 @@ serveur en local ; les chiffres publics de tous les jours (deux joueurs fidèles
   « Public » ; la première fois, « Public » pour un joueur sans ligue. Gardé dans le navigateur (une commodité : perdu,
   on revient à « Résumé »).
 - **Un seul lot** (demandé par l'utilisateur) : une PR web.9.7, avec ces notes ; étiquette `web-9.7` à la fusion, sur
-  l'accord de l'utilisateur ; puis une PR de notes web.9.7.1 qui retire l'étape du recalcul.
+  l'accord de l'utilisateur ; puis une PR de notes qui retire l'étape du recalcul (web.9.7.2, voir plus bas).
 
 ### Fait à web.9.7 (le 28 novembre 2026)
 
@@ -2073,6 +2073,24 @@ Une PR (branche `web-9-7-ameliorations`), lancée sur le départ de l'utilisateu
 - Vérifié : lint, types, build, **518 tests** (13 de plus) ; dans le navigateur intégré à 375 × 812, en sombre et en
   clair, avec le serveur local : le résumé à 8 points pour la partie du jour (2 essais, bonus 3 sur 4), le partage
   « ⭐ 8/10 », « Public » sans profil, l'onglet Classement retrouvé après rechargement.
+
+### La CI bloquée, et le lancement à la main (web.9.7.1, le 28 novembre 2026)
+
+Vers 14 h 50 (UTC), **GitHub a suspendu le compte quelques instants**, puis l'a rétabli, en remplaçant le mot de passe
+par un mot de passe aléatoire (« password randomized ») et en révoquant tous les jetons : GitHub CLI, l'application
+Claude… Vu dans le journal de sécurité du compte (Settings > Security log). L'utilisateur a choisi un nouveau mot de
+passe et reconnecté `gh`. Vérifié sur le dépôt : une seule personne y a accès, aucune clé de déploiement, aucun
+webhook, aucune clé SSH, secrets Cloudflare inchangés depuis le 15 novembre, aucune CI depuis le 21 novembre.
+
+Conséquence : **aucune CI** pour la PR #107, ni après sa réouverture, ni après un commit vide, ni après sa fusion dans
+`main` (par l'utilisateur, à 15 h 09) ; GitHub ne rejoue pas les évènements perdus. Rien de web.9.7 n'était donc en
+ligne, et la base n'était pas recalculée.
+
+- **web.9.7.1** : un déclencheur `workflow_dispatch` dans la CI (onglet Actions > CI > « Run workflow », ou
+  `gh workflow run CI --ref main`), qui publie aussi quand il est lancé sur `main`. Sa PR sert de test (sa CI
+  démarre-t-elle ?), et sa fusion lance la CI de `main`, recalcul compris.
+- **L'étape du recalcul reste** jusqu'à ce que son journal dise « Recalcul fait » ; la PR de notes **web.9.7.2** la
+  retire ensuite.
 
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 
