@@ -100,7 +100,27 @@ l'autre, et le web n'a plus à rester égal au Java.
    Cloudflare Workers + D1, dans `serveur/` du même dépôt), web.9.3 des ligues entre amis et un classement public
    protégé. Détail plus bas dans « Les statistiques des joueurs (web.9) ».
 
-## Où on en est (mis à jour le 21 novembre 2026 : web.9.6 en ligne, voir « Les corrections du 21 novembre 2026 (web.9.6) »)
+## Où on en est (mis à jour le 28 novembre 2026 : web.9.7 dans `main`, **pas encore en ligne**)
+
+**Le 28 novembre 2026, au soir** (détail : « Les améliorations du 28 novembre 2026 (web.9.7) », et sa sous-section
+« La CI bloquée, et le lancement à la main ») :
+
+- **web.9.7 est fusionné dans `main`** (PR #107, squash `94d3c5b`, par l'utilisateur, sans CI), mais **rien n'est en
+  ligne** : le site, le serveur et la base sont encore dans la version de web.9.6 (ancien barème), cohérente.
+- **GitHub Actions est désactivé pour le compte** (« HTTP 422: Actions has been disabled for this user »), depuis une
+  suspension de quelques instants par GitHub, vers 14 h 50 UTC. L'utilisateur a changé son mot de passe et reconnecté
+  `gh` ; **seul le support de GitHub peut réactiver Actions** (message préparé, à envoyer par l'utilisateur).
+- **Ce qui reste, dans l'ordre** :
+  1. Actions réactivé par le support ; vérifier que la CI de la PR #108 (web.9.7.1, le lancement à la main) démarre et
+     passe au vert ;
+  2. fusionner la PR #108 (sur l'accord de l'utilisateur) : la CI de `main` publie le site et le serveur, applique la
+     migration 0005, puis **recalcule les points une seule fois** ; lire son journal (« Recalcul « bareme-web-9-7 »
+     fait : N parties recalculées ») et vérifier le classement public ;
+  3. si la CI de `main` ne part pas d'elle-même : `gh workflow run CI --ref main` ;
+  4. l'étiquette `web-9.7`, la branche de #108 supprimée ;
+  5. la PR de notes **web.9.7.2** : **retirer l'étape `node src/recalculer.ts`** de `.github/workflows/ci.yml` (le
+     recalcul ne doit se faire qu'une fois), noter la fusion et le résultat du recalcul.
+
 
 ### À faire sur le PC (rien depuis le 9 novembre 2026)
 
