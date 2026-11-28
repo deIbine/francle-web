@@ -37,7 +37,7 @@ describe('Les statistiques détaillées', () => {
         [21, gagnee(6)],
       ]),
     )
-    expect(d.meilleurMois).toEqual({ mois: moisDuNumero(20), points: 11 })
+    expect(d.meilleurMois).toEqual({ mois: moisDuNumero(20), points: 13 })
     expect(d.journeesParfaites).toBe(1)
   })
 

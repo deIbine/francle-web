@@ -2474,3 +2474,81 @@ classement (web.9.4.2), la ligue et l'invitation (web.9.4.3).
   fois, sur quelle action ?
 - **Comment le penser** : le clavier du numéro touche tous les joueurs sur téléphone, un jour sur quatre : à faire.
   Un pluriel anglais ne touche que quelques membres de ligue en anglais : à faire seulement si on le demande.
+
+## web.9.7 Les améliorations du 28 novembre 2026
+
+### Les chiffres des joueurs, pour regarder le jeu avec leurs yeux
+
+- **Pourquoi** : un checkup lu seulement dans le code trouve des cas limites. Les chiffres publics du serveur disent
+  ce que vivent les vrais joueurs : deux joueurs fidèles, chaque jour ; l'Auvergne-Rhône-Alpes, la région la plus dure
+  (4,75 essais) ; personne au-dessus de 8 points, parce que 9 et 10 demandaient un mode difficile.
+- **Comment le faire** : `curl https://chiffres.francle.workers.dev/chiffres/<jour>` pour chaque jour, puis un petit
+  script Node qui importe `regionDuNumero` pour relier chaque jour à sa région, et compare les régions entre elles.
+- **Comment le penser** : un nombre qui surprend (deux joueurs à 6 essais avec l'indice « Lyon » sous les yeux, un
+  maximum jamais atteint) est une question à poser au jeu : l'indice trompe-t-il ? la règle est-elle atteignable ?
+  C'est de là que sont venus le nouvel indice et le nouveau barème.
+
+### Changer une règle, c'est aussi changer les données déjà rangées
+
+- **Pourquoi** : le site recalcule les points à chaque affichage, à partir de l'historique : le nouveau barème s'y
+  applique tout seul. Le serveur, lui, range les points dans sa base à l'arrivée de chaque partie. Sans recalcul, le
+  classement aurait mélangé deux barèmes.
+- **Comment le faire** : chercher où un résultat calculé est **stocké** (`grep -n "points" serveur/src/*.ts` : les
+  `INSERT … points`), et s'il peut être recalculé depuis ce qui est stocké à côté (ici, la partie entière, en JSON).
+  Le calcul du bonus rejoue les réponses une à une : pas faisable en SQL seul, d'où un script qui reprend le code du
+  jeu (`serveur/src/recalculer.ts`).
+- **Comment le penser** : une valeur dérivée gardée en base est un cache. Avant de changer la règle qui la produit,
+  se demander : où est-elle gardée ? Qui la relit ? Comment la remettre à jour ? En Java, c'est la même chose qu'un
+  champ calculé persisté par JPA : changer le calcul ne change pas les lignes déjà écrites.
+
+### Une opération qui ne doit se faire qu'une fois : un témoin
+
+- **Pourquoi** : le recalcul passe par la CI, qui tourne à chaque fusion. L'utilisateur voulait qu'il se fasse une
+  seule fois, pas à chaque publication.
+- **Comment le faire** : une table `recalculs` (migration 0005) ; le script y cherche son nom avant tout, et l'y
+  écrit avec ses mises à jour. Le nom étant la clé primaire, un second témoin serait même refusé par la base. Puis
+  l'étape est retirée du workflow dans la PR de notes suivante. Essayé en local d'abord : `node src/recalculer.ts
+  --local --essai` (compte sans écrire), puis sans `--essai`, puis une seconde fois (« déjà fait : rien à faire »).
+- **Comment le penser** : c'est le principe des migrations (wrangler garde la liste de celles déjà appliquées dans
+  `d1_migrations`) : rendre une opération **idempotente**, c'est-à-dire sans effet si on la refait. Deux protections
+  valent mieux qu'une : le témoin dans la base, et l'étape retirée du code.
+
+### Écrire sans écraser une donnée plus récente
+
+- **Pourquoi** : entre la lecture d'une partie et l'écriture de ses nouveaux points, un joueur peut la renvoyer (son
+  bonus fini). Le nouveau Worker range alors les bons points, que l'ancienne lecture écraserait.
+- **Comment le faire** : `UPDATE … SET points = 7 WHERE tirage = '…' AND partie = '<la partie lue>'` : si la partie a
+  changé, la condition ne trouve plus la ligne, et rien n'est écrit. Un test le vérifie en changeant la ligne entre le
+  calcul et l'écriture.
+- **Comment le penser** : c'est le « verrouillage optimiste » (en Java, `@Version` de JPA) : on ne verrouille rien,
+  on vérifie au moment d'écrire que la donnée est toujours celle qu'on a lue.
+
+### Node lit le TypeScript, mais pas un JSON sans le dire
+
+- **Pourquoi** : pour lancer les règles du jeu hors de Vite (le script de recalcul), Node refusait
+  `import donnees from './departements.json'` : « needs an import attribute of type: json ».
+- **Comment le faire** : `import donnees from './departements.json' with { type: 'json' }`. Vite, Vitest, wrangler et
+  TypeScript le comprennent aussi : rien d'autre à changer.
+- **Comment le penser** : un « bundler » (Vite) est plus permissif que le moteur nu (Node, le navigateur). Écrire le
+  code comme le moteur nu l'exige le rend utilisable partout.
+
+### Retenir un choix du joueur : une commodité, pas une donnée
+
+- **Pourquoi** : la fenêtre des résultats rouvrait toujours sur « Résumé » et « Ma ligue » ; un joueur qui suit le
+  classement chaque jour devait le chercher au bas de la fenêtre.
+- **Comment le faire** : `vues.ts` garde l'onglet et la vue dans `localStorage`, chaque lecture et écriture dans un
+  `try … catch` (navigation privée, stockage refusé) ; une valeur inconnue est ignorée. Sans choix retenu, « Public »
+  pour un joueur sans ligue, dès que le serveur l'a dit, sauf si le joueur a déjà choisi pendant la visite (un
+  `useRef`, pour ne pas changer la vue sous ses doigts).
+- **Comment le penser** : ce qui se perd sans gravité (un onglet) peut aller dans le navigateur ; ce qui compte (les
+  parties, les points) a sa vraie place, ici la sauvegarde et le serveur. Et une vue choisie automatiquement ne doit
+  jamais contredire un choix que le joueur vient de faire.
+
+### Relire la règle validée, pas son résumé
+
+- **Pourquoi** : le tableau validé disait « 8, 7, 6, 5, 4, 3 points de 1 à 6 essais », et j'ai d'abord écrit
+  « 8 − n », qui donne 7 au premier essai. Le test « 10 points en mode classique » l'a attrapé (9 au lieu de 10).
+- **Comment le faire** : écrire le test à partir des valeurs validées (le tableau), pas à partir de la formule qu'on
+  vient d'écrire ; un cas aux deux bornes (1 essai, 6 essais) suffit à départager.
+- **Comment le penser** : une formule est un résumé ; les exemples validés font foi. Un test qui recopie la formule ne
+  prouve rien.

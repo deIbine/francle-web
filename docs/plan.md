@@ -2020,6 +2020,60 @@ profil, la partie libre. Aucun bug, aucun débordement, aucune erreur. L'utilisa
 suggestions s'affichent sous la saisie, à mi-hauteur ; sur iPhone, le clavier pourrait en cacher une partie (le
 navigateur intégré ne simule pas le clavier). Sans gravité : un début de nom qui ne désigne qu'une région suffit.
 
+## Les améliorations du 28 novembre 2026 (web.9.7)
+
+Demandé par l'utilisateur le 28 novembre 2026 : « une passe de vérification de bugs, d'améliorations de l'interface, et de
+petites améliorations », « dans le prisme des joueurs ». Vérifié sans rien modifier : lint, types, **505 tests sur 505** ;
+une partie du jour, son bonus, les résultats et la partie libre joués dans le navigateur intégré à 375 × 812, avec le
+serveur en local ; les chiffres publics de tous les jours (deux joueurs fidèles, qui jouent chaque jour). Aucun bug.
+
+### Ce qui a été proposé, et la réponse
+
+| Constat | Décision |
+|---|---|
+| Sur téléphone, les indices tombent sous le bord de l'écran (après 4 essais ratés, le titre « Indices » est à 802 pixels du haut) | **Écarté** par l'utilisateur, ne pas reproposer |
+| La saisie refuse « Pays de Loire », « Haut de France », « Côte d'Azur », « AURA »… (sans coûter d'essai) | **Écarté**, ne pas reproposer |
+| Le classement est au bas de la fenêtre des résultats, qui rouvre toujours sur « Résumé » et « Ma ligue » | **Retenu** : retenir le dernier onglet |
+| La fin de chaque cycle de 18 jours se devine par élimination | **On garde** les cycles tels quels |
+| « le coq au vin », spécialité d'Auvergne-Rhône-Alpes, fait penser à la Bourgogne | **Retenu** : « le gratin dauphinois » |
+| Les personnalités choisies par leur lieu de naissance (Jean Moulin, Jeanne d'Arc, Charles de Gaulle…) | **On garde** toutes les personnalités |
+| Le texte partagé ne donne pas le score sur 10 | **Retenu** : une ligne « ⭐ 6/10 » |
+
+### Les décisions (validées le 28 novembre 2026)
+
+- **Le nouveau barème** (demandé par l'utilisateur : « une note parfaite sur 10 avec le mode classique ») : victoire en n
+  essais **9 − n** (8 à 3) ; bonus **2** si tous les départements sont trouvés, **1** dès la moitié, **0** sinon ; les
+  modes 🌀 🙈 ne rapportent plus de points (leurs emojis restent dans le partage) ; défaite ou abandon, 0.
+- **Tout est recalculé**, octobre et novembre compris (le classement de novembre peut changer). Dans le navigateur, les
+  points sont recalculés à chaque affichage. Sur le serveur, ils sont rangés dans la base à l'arrivée de chaque partie :
+  **un recalcul unique**, par la CI, juste après la publication du Worker. « Une seule fois, et pas à chaque CI » :
+  une table témoin (`recalculs`, migration 0005) que le script remplit et vérifie avant tout, puis l'étape retirée du
+  workflow dans la PR de notes d'après fusion.
+- **La fenêtre des résultats** rouvre sur le dernier onglet choisi, et le classement sur le dernier choix « Ma ligue » /
+  « Public » ; la première fois, « Public » pour un joueur sans ligue. Gardé dans le navigateur (une commodité : perdu,
+  on revient à « Résumé »).
+- **Un seul lot** (demandé par l'utilisateur) : une PR web.9.7, avec ces notes ; étiquette `web-9.7` à la fusion, sur
+  l'accord de l'utilisateur ; puis une PR de notes web.9.7.1 qui retire l'étape du recalcul.
+
+### Fait à web.9.7 (le 28 novembre 2026)
+
+Une PR (branche `web-9-7-ameliorations`), lancée sur le départ de l'utilisateur (« Tu peux tout lancer »).
+
+- **Le barème** : `src/domaine/score.ts` (9 − n, bonus 0/1/2, plus rien pour les modes) ; les textes d'aide du score en
+  français et en anglais ; les tests du site et du serveur aux nouvelles valeurs.
+- **Le partage** : une ligne « ⭐ 7/10 » avant l'adresse (`partage.ts`), calculée par `points()`.
+- **Le recalcul unique** : la migration `0005_recalculs.sql` (le témoin), `serveur/src/recalcul.ts` (ce qu'il faut
+  écrire, testé sur une vraie base SQLite) et `serveur/src/recalculer.ts` (le script : il lit et écrit par
+  `wrangler d1 execute`, n'écrit dans le journal que des nombres). Chaque mise à jour vérifie que la partie n'a pas
+  changé depuis la lecture. L'étape de la CI suit la publication du Worker. Essayé sur la base locale : 4 parties sur 5
+  recalculées, puis « déjà fait : rien à faire ». `departements.ts` importe son JSON `with { type: 'json' }`, pour que
+  Node lance les règles du jeu sans Vite.
+- **Les vues retenues** : `src/vues.ts`, lu par `Statistiques.tsx` et `Classements.tsx`.
+- **L'indice** : « le gratin dauphinois » (`regions.ts`).
+- Vérifié : lint, types, build, **518 tests** (13 de plus) ; dans le navigateur intégré à 375 × 812, en sombre et en
+  clair, avec le serveur local : le résumé à 8 points pour la partie du jour (2 essais, bonus 3 sur 4), le partage
+  « ⭐ 8/10 », « Public » sans profil, l'onglet Classement retrouvé après rechargement.
+
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 
 Relevées en relisant le code après web.6. Le bug du changement de jour a été corrigé tout de suite (PR #9, étiquette

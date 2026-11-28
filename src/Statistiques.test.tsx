@@ -9,7 +9,7 @@ import App from './App.tsx'
 import { regionDuNumero } from './domaine/regionDuJour.ts'
 import { CLE } from './sauvegarde.ts'
 
-// la veille (n° 1, le 13 octobre) : trouvée du premier coup, silhouette tournée -> 6 + 1 = 7 points
+// la veille (n° 1, le 13 octobre) : trouvée du premier coup, silhouette tournée -> 8 points (les modes ne comptent plus)
 function avecUnePartieHier() {
   localStorage.setItem(
     CLE,
@@ -29,9 +29,9 @@ describe('La fenêtre des statistiques', () => {
     avecUnePartieHier()
     const { fenetre } = await ouvrir()
     expect(within(fenetre).getByRole('tab', { name: 'Résumé' }).getAttribute('aria-selected')).toBe('true')
-    expect(within(fenetre).getByText('Ce mois-ci').nextElementSibling?.textContent).toBe('7 points')
+    expect(within(fenetre).getByText('Ce mois-ci').nextElementSibling?.textContent).toBe('8 points')
     expect(within(fenetre).getByText('Depuis toujours').parentElement?.textContent).toContain(
-      'moyenne 7 sur 1 partie',
+      'moyenne 8 sur 1 partie',
     )
   })
 
@@ -62,7 +62,7 @@ describe('La fenêtre des statistiques', () => {
     await joueur.click(within(fenetre).getByRole('tab', { name: 'Calendrier' }))
     expect(within(fenetre).getByRole('heading', { name: 'octobre 2026' })).toBeDefined()
     expect(
-      within(fenetre).getByRole('img', { name: '13 octobre : trouvée en 1 essai, 7 points' }),
+      within(fenetre).getByRole('img', { name: '13 octobre : trouvée en 1 essai, 8 points' }),
     ).toBeDefined()
     expect(within(fenetre).getByRole('img', { name: '14 octobre : pas jouée' })).toBeDefined()
     expect(within(fenetre).getByRole('button', { name: 'Mois précédent' })).toHaveProperty('disabled', true)

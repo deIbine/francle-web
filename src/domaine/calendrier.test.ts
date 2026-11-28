@@ -29,7 +29,7 @@ describe('Le calendrier', () => {
       [le(4), { etat: 'en-cours', essais: 1 }],
     ])
     const jour = (n: number) => jours(NOVEMBRE_2026, historique).find((place) => place.date.getDate() === n)
-    expect(jour(2)).toMatchObject({ numero: le(2), etat: 'gagnee', essais: 3, points: 4 })
+    expect(jour(2)).toMatchObject({ numero: le(2), etat: 'gagnee', essais: 3, points: 6 })
     expect(jour(3)).toMatchObject({ etat: 'manquee', points: 0 })
     expect(jour(4)).toMatchObject({ etat: 'en-cours' })
     expect(jour(5)).toMatchObject({ etat: 'absente', essais: 0, points: 0 })

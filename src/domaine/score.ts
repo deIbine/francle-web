@@ -1,19 +1,22 @@
 /*
-Le score Francle : des points par partie du jour, 10 au plus (décisions 2 et 3 de web.9, bornes fixées à web.9.1).
+Le score Francle : des points par partie du jour, 10 au plus. Le barème de web.9.7 (décidé le 28 novembre 2026) :
+10 sur 10 se gagne en mode classique, sans les modes difficiles.
 
-    victoire en n essais     7 − n        (1 essai : 6 points … 6 essais : 1 point)
-    bonus des départements   0, 1 ou 2    (moins de 25 % trouvés : 0 ; de 25 % à 75 % inclus : 1 ; plus : 2)
-    🌀 silhouette tournée     +1
-    🙈 silhouette cachée      +1
-    défaite ou abandon       0, et rien d'autre (le bonus n'existe qu'après une victoire, les modes ne comptent
-                             qu'en cas de victoire)
+    victoire en n essais     9 − n        (1 essai : 8 points … 6 essais : 3 points)
+    bonus des départements   0, 1 ou 2    (moins de la moitié trouvée : 0 ; au moins la moitié : 1 ; tous : 2)
+    défaite ou abandon       0, et rien d'autre (le bonus n'existe qu'après une victoire)
 
-Écrite une seule fois, ici, et reprise partout : la fenêtre des statistiques, le lien de comparaison, puis les
-chiffres de tous (web.9.2) et les classements (web.9.3). Deux écrans ne peuvent donc jamais montrer deux scores
-différents pour la même partie.
+Les modes 🌀 et 🙈 ne rapportent plus de points (avant web.9.7 : +1 chacun, et 8 au plus sans eux) : ils restent un
+défi, que l'emoji du partage montre. 10 sur 10 veut dire « parfait » : trouvée du premier coup, et tous les
+départements nommés.
 
-Les bornes sont comparées en nombres entiers (4 × trouvés < total), et non en pourcentages : 1 sur 3 donnerait
-33,333… %, et une comparaison de nombres à virgule peut se tromper d'un cheveu sur une borne.
+Écrite une seule fois, ici, et reprise partout : la fenêtre des statistiques, le lien de comparaison, les chiffres de
+tous et les classements, que le serveur calcule avec ce même fichier. Deux écrans ne peuvent donc jamais montrer deux
+scores différents pour la même partie. Le serveur range les points dans sa base à l'arrivée de chaque partie : changer
+ce barème demande de recalculer ceux qui y sont déjà (serveur/src/recalculer.ts, lancé une fois par la CI à web.9.7).
+
+La borne est comparée en nombres entiers (2 × trouvés ≥ total), et non en pourcentages : 6 sur 13 donnerait
+46,15… %, et une comparaison de nombres à virgule peut se tromper d'un cheveu sur une borne.
  */
 import { moisDuNumero } from './regionDuJour.ts'
 import type { Resultat, ScoreBonus } from './statistiques.ts'
@@ -25,21 +28,21 @@ export function pointsBonus(bonus: ScoreBonus | undefined): number {
   if (bonus === undefined || bonus.total === 0) {
     return 0
   }
-  // moins d'un quart : score / total < 1/4, c'est-à-dire 4 × score < total
-  if (4 * bonus.score < bonus.total) {
-    return 0
+  // tous trouvés : 2
+  if (bonus.score >= bonus.total) {
+    return 2
   }
-  // jusqu'aux trois quarts inclus : score / total ≤ 3/4, c'est-à-dire 4 × score ≤ 3 × total
-  return 4 * bonus.score <= 3 * bonus.total ? 1 : 2
+  // au moins la moitié : score / total ≥ 1/2, c'est-à-dire 2 × score ≥ total
+  return 2 * bonus.score >= bonus.total ? 1 : 0
 }
 
-// les points d'une partie : 0 si elle n'est pas gagnée (en cours, perdue, abandonnée)
+// les points d'une partie : 0 si elle n'est pas gagnée (en cours, perdue, abandonnée). Les modes difficiles ne
+// comptent pas (depuis web.9.7)
 export function points(resultat: Resultat): number {
   if (resultat.etat !== 'gagnee') {
     return 0
   }
-  const modes = (resultat.modes?.rotation ? 1 : 0) + (resultat.modes?.cachee ? 1 : 0)
-  return 7 - resultat.essais + pointsBonus(resultat.bonus) + modes
+  return 9 - resultat.essais + pointsBonus(resultat.bonus)
 }
 
 // les points d'un ensemble de parties finies : leur nombre, le total, et la moyenne par partie (arrondie au dixième,

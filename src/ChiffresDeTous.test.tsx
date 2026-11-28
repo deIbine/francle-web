@@ -32,7 +32,7 @@ beforeEach(() => {
     .mockImplementation((entree, options) => traiter(new Request(entree as string, options), base, new Date()))
 })
 
-// deux autres joueurs ont déjà joué aujourd'hui : l'un a trouvé du premier coup (6 points), l'autre en 3 essais (4)
+// deux autres joueurs ont déjà joué aujourd'hui : l'un a trouvé du premier coup (8 points), l'autre en 3 essais (6)
 async function deuxAutresJoueurs() {
   const parties = [
     { tirage: 'b'.repeat(32), regions: [AUJOURDHUI.id] },
@@ -45,7 +45,7 @@ async function deuxAutresJoueurs() {
   )
 }
 
-// le joueur a joué hier (trouvée) et aujourd'hui : trouvée en 2 essais (5 points)
+// le joueur a joué hier (trouvée) et aujourd'hui : trouvée en 2 essais (7 points)
 function mesParties() {
   localStorage.setItem(
     CLE,
@@ -70,8 +70,8 @@ describe('Les chiffres de tous', () => {
     const fenetre = screen.getByRole('dialog', { name: 'Résultats' })
     const section = await within(fenetre).findByRole('region', { name: 'Les joueurs du jour' })
     expect(within(section).getByText('3 joueurs aujourd’hui · 100 % ont trouvé')).toBeDefined()
-    // 5 points : mieux que l'autre joueur à 4 points, pas que celui à 6 ; la partie du joueur n'est pas comptée deux fois
-    expect(within(section).getByText('Avec 5 points, tu fais mieux que 50 % des joueurs.')).toBeDefined()
+    // 7 points : mieux que l'autre joueur à 6 points, pas que celui à 8 ; la partie du joueur n'est pas comptée deux fois
+    expect(within(section).getByText('Avec 7 points, tu fais mieux que 50 % des joueurs.')).toBeDefined()
     // le nom d'une image garde l'espace insécable, contrairement au texte affiché (voir docs/lecons.md)
     expect(within(section).getByRole('img', { name: '33 % des victoires en 2 essais, comme toi' })).toBeDefined()
     expect(within(section).getByRole('img', { name: '33 % des victoires en 1 essai' })).toBeDefined()

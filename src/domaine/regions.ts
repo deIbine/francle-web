@@ -8,6 +8,10 @@ indice (le monument), révélé après le cinquième essai raté.
 Écarts voulus avec le Java (décidés avant web.5) : à Mayotte, « le mataba » (feuilles de manioc au lait de coco) et
 Zéna M'Déré (figure des « Chatouilleuses ») ; en Nouvelle-Aquitaine, Montaigne. En anglais, pas d'explication entre
 parenthèses : le joueur peut chercher lui-même ce qu'est une « fouace ».
+
+Depuis web.9.7 (le 28 novembre 2026) : en Auvergne-Rhône-Alpes, « le gratin dauphinois » au lieu du « coq au vin », qui
+faisait penser à la Bourgogne (la région la plus dure pour les joueurs, 4,75 essais en moyenne). Un indice doit mener
+vers sa région, pas vers une voisine.
  */
 
 export type Langue = 'fr' | 'en'
@@ -115,7 +119,7 @@ export const REGIONS: readonly Region[] = [
     pareil('Victor Hugo'), 'Dijon',
     { fr: 'les Hospices de Beaune', en: 'the Hospices de Beaune' }),
   region('auvergne-rhone-alpes', pareil('Auvergne-Rhône-Alpes'), 45.764043, 4.835659, 'nouvelle', 'metropole', 69711,
-    { fr: 'le coq au vin', en: 'coq au vin' },
+    { fr: 'le gratin dauphinois', en: 'gratin dauphinois' },
     pareil('Jean Moulin'), 'Lyon',
     { fr: 'le mont Blanc', en: 'Mont Blanc' }),
   region('nouvelle-aquitaine', pareil('Nouvelle-Aquitaine'), 44.837789, -0.57918, 'nouvelle', 'metropole', 84060,

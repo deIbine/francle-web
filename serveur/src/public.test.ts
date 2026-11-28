@@ -54,26 +54,26 @@ describe('Le classement public', () => {
     expect(statut).toBe(200)
     expect(corps.joueurs).toBe(2)
     expect(corps.lignes.map((l: any) => [l.rang, l.pseudo, l.total])).toEqual([
-      [1, 'Zoé', 6],
-      [2, 'Tom', 4],
+      [1, 'Zoé', 8],
+      [2, 'Tom', 6],
     ])
     expect(corps.moi).toBeUndefined()
   })
 
   it('seuls les 100 premiers sont envoyés ; le joueur plus loin reçoit sa ligne, avec son vrai rang', async () => {
-    // 100 joueurs à 6 points, insérés directement dans la base
+    // 100 joueurs à 7 points, insérés directement dans la base
     for (let i = 0; i < PREMIERS; i++) {
       base.sql(
         `INSERT INTO profils (id, pseudo, cle_pseudo, empreinte_code, empreinte_secours, dernier_jour)
          VALUES ('p${i}', 'J${i}', 'j${i}', 'c${i}', 's${i}', 2)`,
       )
-      base.sql(`INSERT INTO parties_profil (profil, jour, partie, points) VALUES ('p${i}', 2, '{}', 6)`)
+      base.sql(`INSERT INTO parties_profil (profil, jour, partie, points) VALUES ('p${i}', 2, '{}', 7)`)
     }
     const tom = await joueur('Tom', 3)
     const { corps } = await classement(tom.code)
     expect(corps.lignes).toHaveLength(PREMIERS)
     expect(corps.joueurs).toBe(PREMIERS + 1)
-    expect(corps.moi).toMatchObject({ pseudo: 'Tom', rang: PREMIERS + 1, total: 4 })
+    expect(corps.moi).toMatchObject({ pseudo: 'Tom', rang: PREMIERS + 1, total: 6 })
   })
 
   // web.9.4.2 : le nombre de classés compté par la base, sans les pseudos retirés par la modération

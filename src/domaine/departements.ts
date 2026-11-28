@@ -12,8 +12,12 @@ La liste n'est pas écrite ici : elle est dans departements.json, copié tel que
 
 Vite transforme le JSON importé en objet JavaScript au moment de la construction : pas de lecture de fichier, ni
 d'erreur possible à l'exécution, contrairement au Java qui lit sa ressource au premier appel (Decoupage.java).
+
+with { type: 'json' } (depuis web.9.7) : Node, lui, refuse d'importer un JSON sans cette mention. Elle permet de
+lancer les règles du jeu directement avec Node, sans Vite : le recalcul des points du serveur (serveur/src/recalculer.ts)
+s'en sert. Vite et wrangler la comprennent aussi.
  */
-import donnees from './departements.json'
+import donnees from './departements.json' with { type: 'json' }
 import { mots, simplifier } from './recherche.ts'
 import { REGIONS, type Langue, type Region } from './regions.ts'
 

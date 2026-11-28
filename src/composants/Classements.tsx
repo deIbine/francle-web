@@ -7,7 +7,7 @@ retirer un membre ou changer le code.
 Tout vient du serveur : chaque partie de l'onglet affiche « Chargement… » puis le résultat, ou « le serveur ne répond
 pas » ; le reste du jeu n'attend jamais.
  */
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useClassement } from '../useClassement.ts'
 import { dateDuMois } from '../domaine/calendrier.ts'
 import { moisDuNumero } from '../domaine/regionDuJour.ts'
@@ -29,6 +29,7 @@ import {
 import { estProfil, useProfil, type Profil } from '../profil.ts'
 import { ouvrirProfil } from '../reglages.ts'
 import { useLangue, useTextes } from '../textes.ts'
+import { lireVues, retenirVues, type VueClassement } from '../vues.ts'
 import { Partager } from './Partager.tsx'
 import { TableauClassement } from './TableauClassement.tsx'
 
@@ -48,17 +49,34 @@ interface Props {
 }
 
 // depuis web.9.3.3, deux vues : « Ma ligue » et « Public ». Deux boutons dont l'un est enfoncé (aria-pressed) : un
-// lecteur d'écran dit lequel est choisi
+// lecteur d'écran dit lequel est choisi.
+// Depuis web.9.7, le dernier choix du joueur est retenu (vues.ts). Sans choix retenu, « Public » pour un joueur sans
+// ligue : sans profil, d'emblée ; avec un profil, dès que le serveur répond qu'il n'a pas de ligue
 export function Classements({ aujourdhui }: Props) {
   const textes = useTextes()
   const [etat] = useProfil()
   const profil = estProfil(etat) ? etat : undefined
-  const [vue, setVue] = useState<'ligue' | 'public'>('ligue')
-  const bouton = (nom: 'ligue' | 'public', libelle: string) => (
+  const [vue, setVue] = useState<VueClassement>(() => lireVues().classement ?? (profil === undefined ? 'public' : 'ligue'))
+  // vrai dès que le joueur a choisi lui-même, retenu ou pendant cette visite : on ne change plus la vue à sa place (même
+  // si le stockage est refusé)
+  const choisie = useRef(lireVues().classement !== undefined)
+  function choisir(nom: VueClassement) {
+    choisie.current = true
+    setVue(nom)
+    retenirVues({ classement: nom })
+  }
+  // le serveur dit que le joueur n'a pas de ligue : le classement public, s'il n'a encore rien choisi. useCallback : la
+  // même fonction à chaque affichage, pour que MaLigue ne redemande pas sa ligue à chaque fois
+  const sansLigue = useCallback(() => {
+    if (!choisie.current) {
+      setVue('public')
+    }
+  }, [])
+  const bouton = (nom: VueClassement, libelle: string) => (
     <button
       type="button"
       aria-pressed={vue === nom}
-      onClick={() => setVue(nom)}
+      onClick={() => choisir(nom)}
       // en contrastes élevés (depuis web.9.6), le bouton enfoncé en couleur de sélection, comme les choix des réglages
       className="flex-1 rounded-md px-3 py-1 text-sm text-discret aria-pressed:bg-francle-fonce aria-pressed:font-semibold aria-pressed:text-white forced-colors:forced-color-adjust-none forced-colors:text-[ButtonText] forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]"
     >
@@ -80,7 +98,7 @@ export function Classements({ aujourdhui }: Props) {
         </div>
       ) : (
         // key : un autre profil (après une suppression et une création) repart d'une vue neuve
-        <MaLigue key={profil.id} profil={profil} aujourdhui={aujourdhui} />
+        <MaLigue key={profil.id} profil={profil} aujourdhui={aujourdhui} onSansLigue={sansLigue} />
       )}
     </div>
   )
@@ -212,7 +230,7 @@ function ClassementPublic({ profil, aujourdhui }: { profil: Profil | undefined; 
   )
 }
 
-function MaLigue({ profil, aujourdhui }: { profil: Profil; aujourdhui: number }) {
+function MaLigue({ profil, aujourdhui, onSansLigue }: { profil: Profil; aujourdhui: number; onSansLigue: () => void }) {
   const textes = useTextes()
   // 'chargement', les infos, null (pas de ligue) ou undefined (le serveur ne répond pas)
   const [ligue, setLigue] = useState<InfosLigue | null | undefined | 'chargement'>('chargement')
@@ -223,12 +241,15 @@ function MaLigue({ profil, aujourdhui }: { profil: Profil; aujourdhui: number })
     void maLigue(profil).then((infos) => {
       if (!annule) {
         setLigue(infos)
+        if (infos === null) {
+          onSansLigue()
+        }
       }
     })
     return () => {
       annule = true
     }
-  }, [profil])
+  }, [profil, onSansLigue])
 
   if (ligue === 'chargement') {
     return <p className="text-sm text-discret">{textes.ligue.chargement}</p>
