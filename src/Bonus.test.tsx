@@ -194,7 +194,7 @@ describe('Le bonus des départements, partie du jour', () => {
     await joueur.click(within(panneau()).getByRole('button', { name: 'Passer' }))
     await joueur.click(within(panneau()).getByRole('button', { name: 'Oui' }))
     await joueur.click(within(resultats()!).getByRole('button', { name: /Partager/ }))
-    expect((await navigator.clipboard.readText()).split('\n').at(-2)).toBe(`🗺️ 0/${TOTAL} 💪`)
+    expect((await navigator.clipboard.readText()).split('\n').at(-3)).toBe(`🗺️ 0/${TOTAL} 💪`)
   })
 
   it('la version est fixée à la première réponse : la changer pendant le bonus vaut pour le suivant', async () => {
@@ -267,7 +267,7 @@ describe('Le bonus des départements, partie du jour', () => {
       `${Math.round(100 / TOTAL)}\u00a0%`,
     )
     await joueur.click(within(fenetre).getByRole('button', { name: /Partager/ }))
-    expect((await navigator.clipboard.readText()).split('\n').at(-2)).toBe(`🗺️ 1/${TOTAL}`)
+    expect((await navigator.clipboard.readText()).split('\n').at(-3)).toBe(`🗺️ 1/${TOTAL}`)
   })
 
   it('fini, les résultats s’ouvrent après une pause ; chaque département dit son nom et son résultat', async () => {
@@ -284,7 +284,7 @@ describe('Le bonus des départements, partie du jour', () => {
     expect(resultats()).toBeNull()
     const fenetre = await screen.findByRole('dialog', { name: 'Résultats' }, { timeout: 3000 })
     await joueur.click(within(fenetre).getByRole('button', { name: /Partager/ }))
-    expect((await navigator.clipboard.readText()).split('\n').at(-2)).toBe(`🗺️ ${TOTAL}/${TOTAL}`)
+    expect((await navigator.clipboard.readText()).split('\n').at(-3)).toBe(`🗺️ ${TOTAL}/${TOTAL}`)
     await joueur.click(within(fenetre).getByRole('button', { name: 'Fermer' }))
     const zone = within(await carte()).getByRole('img', { name: `${nom(DEPS[0])}, trouvé` })
     await joueur.hover(zone)

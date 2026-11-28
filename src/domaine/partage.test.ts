@@ -15,14 +15,34 @@ describe('Le partage', () => {
   it('le score du bonus des départements, une fois fini, après les carrés', () => {
     const partie = jouer('bretagne', 'Normandie', 'Bretagne')
     const lignes = textePartage(partie, 12, undefined, 'fr', { score: 3, total: 4, difficile: false }).split('\n')
-    expect(lignes.slice(-2)).toEqual(['🗺️ 3/4', 'https://deibine.github.io/francle-web/'])
+    expect(lignes.slice(-3)).toEqual(['🗺️ 3/4', '⭐ 8/10', 'https://deibine.github.io/francle-web/'])
     expect(textePartage(partie, 12)).not.toContain('🗺️')
   })
 
   it('la version difficile du bonus se voit : 💪 après son score', () => {
     const partie = jouer('bretagne', 'Bretagne')
     const lignes = textePartage(partie, 12, undefined, 'fr', { score: 3, total: 4, difficile: true }).split('\n')
-    expect(lignes.at(-2)).toBe('🗺️ 3/4 💪')
+    expect(lignes.at(-3)).toBe('🗺️ 3/4 💪')
+  })
+
+  // web.9.7 : le score Francle, avant l'adresse, le même que dans les statistiques et les classements
+  it('le score sur 10 : la victoire, puis le bonus une fois fini ; 0 pour une défaite', () => {
+    // l'avant-dernière ligne, juste avant l'adresse du site
+    const etoile = (texte: string) => texte.split('\n').at(-2)
+    // 7 points pour 2 essais, sans bonus fini
+    expect(etoile(textePartage(jouer('bretagne', 'Normandie', 'Bretagne'), 12))).toBe('⭐ 7/10')
+    // trouvée du premier coup, tous les départements : la note parfaite, sans mode difficile
+    const parfaite = textePartage(jouer('bretagne', 'Bretagne'), 12, undefined, 'fr', {
+      score: 4,
+      total: 4,
+      difficile: false,
+    })
+    expect(etoile(parfaite)).toBe('⭐ 10/10')
+    // les modes difficiles gardent leur emoji, sans point de plus
+    const tournee = textePartage(jouer('bretagne', 'Bretagne'), 12, { rotation: true, cachee: false })
+    expect(tournee.split('\n')[0]).toBe('#Francle n° 12 1/6 🌀')
+    expect(etoile(tournee)).toBe('⭐ 8/10')
+    expect(etoile(textePartage(abandonner(jouer('bretagne', 'Normandie')), 3))).toBe('⭐ 0/10')
   })
 
   it.each([
@@ -66,13 +86,14 @@ describe('Le partage', () => {
     expect(luminosite(73)).toBeLessThan(luminosite(7))
   })
 
-  it('une partie gagnée : le score, une ligne par essai, l’adresse du site', () => {
+  it('une partie gagnée : le score, une ligne par essai, le score Francle, l’adresse du site', () => {
     const partie = jouer('bretagne', 'Normandie', 'Pays de la Loire', 'Bretagne')
     const lignes = textePartage(partie, 12).split('\n')
     expect(lignes[0]).toBe('#Francle n° 12 3/6')
-    expect(lignes).toHaveLength(5)
+    expect(lignes).toHaveLength(6)
     expect(lignes[3]).toBe('🟩🟩🟩🟩🟩🎉')
-    expect(lignes[4]).toBe('https://deibine.github.io/francle-web/')
+    expect(lignes[4]).toBe('⭐ 6/10')
+    expect(lignes[5]).toBe('https://deibine.github.io/francle-web/')
     // chaque ligne d'essai : cinq carrés et une flèche
     for (const [index, essai] of partie.essais.entries()) {
       expect(lignes[index + 1].startsWith(carres(essai.proximite))).toBe(true)

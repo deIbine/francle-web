@@ -43,7 +43,7 @@ async function creerLigue(code: string, nom = 'La famille') {
   return (await demander('POST', '/ligues', code, { nom })).corps
 }
 
-// la partie n° jour, gagnée en essais coups (7 − essais points)
+// la partie n° jour, gagnée en essais coups (9 − essais points)
 function gagnee(jour: number, essais: number) {
   const cible = regionDuNumero(jour)
   const autres = tirables(MODE_DU_JOUR).filter((region) => region !== cible)
@@ -148,16 +148,16 @@ describe('Le classement de la ligue', () => {
     for (const membre of [tom, eva, max]) {
       await demander('POST', '/ligue/rejoindre', membre.code, { code: ligue.code })
     }
-    // Zoé : 6 + 5 = 11 en 2 parties ; Tom : 6 + 5 = 11 en 2 ; Eva : 6 en 1 ; Max : rien
+    // Zoé : 8 + 7 = 15 en 2 parties ; Tom : 7 + 8 = 15 en 2 ; Eva : 8 en 1 ; Max : rien
     await demander('POST', '/profil/parties', zoe.code, { v: 1, parties: [gagnee(1, 1), gagnee(2, 2)] })
     await demander('POST', '/profil/parties', tom.code, { v: 1, parties: [gagnee(1, 2), gagnee(2, 1)] })
     await demander('POST', '/profil/parties', eva.code, { v: 1, parties: [gagnee(2, 1)] })
     const { corps } = await demander('GET', `/ligue/classement?mois=${OCTOBRE}`, zoe.code)
     expect(corps.mois).toBe(OCTOBRE)
     expect(corps.lignes.map((l: any) => [l.rang, l.pseudo, l.total, l.parties])).toEqual([
-      [1, 'Tom', 11, 2],
-      [1, 'Zoé', 11, 2],
-      [3, 'Eva', 6, 1],
+      [1, 'Tom', 15, 2],
+      [1, 'Zoé', 15, 2],
+      [3, 'Eva', 8, 1],
       [4, 'Max', 0, 0],
     ])
     // le mois suivant : tout le monde repart de zéro
@@ -169,9 +169,9 @@ describe('Le classement de la ligue', () => {
     const [zoe, tom] = [await joueur('Zoé'), await joueur('Tom')]
     const ligue = await creerLigue(zoe.code)
     await demander('POST', '/ligue/rejoindre', tom.code, { code: ligue.code })
-    // Zoé : 6 en 1 partie ; Tom : 3 + 3 = 6 en 2 parties
+    // Zoé : 8 en 1 partie ; Tom : 4 + 4 = 8 en 2 parties
     await demander('POST', '/profil/parties', zoe.code, { v: 1, parties: [gagnee(1, 1)] })
-    await demander('POST', '/profil/parties', tom.code, { v: 1, parties: [gagnee(1, 4), gagnee(2, 4)] })
+    await demander('POST', '/profil/parties', tom.code, { v: 1, parties: [gagnee(1, 5), gagnee(2, 5)] })
     const { corps } = await demander('GET', `/ligue/classement?mois=${OCTOBRE}`, tom.code)
     expect(corps.lignes.map((l: any) => [l.rang, l.pseudo])).toEqual([
       [1, 'Zoé'],

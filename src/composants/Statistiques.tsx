@@ -6,7 +6,8 @@ Les statistiques de la partie du jour, en trois onglets (depuis web.9.1.2) :
     Calendrier   un mois, une case par jour, et des flèches pour changer de mois
 
 Des onglets plutôt qu'une longue fenêtre : à 375 pixels, tout l'un sous l'autre défilerait sur trois écrans. Le
-premier onglet reste ce que le joueur connaît déjà ; le reste est à un clic.
+premier onglet reste ce que le joueur connaît déjà ; le reste est à un clic. Depuis web.9.7, la fenêtre rouvre sur le
+dernier onglet choisi (vues.ts) : un joueur qui suit le classement chaque jour y revient directement.
 
 Les onglets suivent le modèle du W3C (role="tablist", "tab", "tabpanel"), comme ceux de l'en-tête (App.tsx) : ← et →
 passent d'un onglet à l'autre, et seul l'onglet choisi est dans l'ordre du clavier (tabIndex). Seul son panneau est
@@ -19,11 +20,8 @@ import { moisDuNumero } from '../domaine/regionDuJour.ts'
 import { cumul, cumulDuMois, points, type Cumul } from '../domaine/score.ts'
 import { statistiques, type Resultat } from '../domaine/statistiques.ts'
 import { useLangue, useTextes } from '../textes.ts'
+import { lireVues, ONGLETS_STATS as ONGLETS, retenirVues, type OngletStats as Onglet } from '../vues.ts'
 import { Classements } from './Classements.tsx'
-
-// depuis web.9.3.2, un quatrième : le classement de la ligue (Classements.tsx)
-type Onglet = 'resume' | 'details' | 'calendrier' | 'classement'
-const ONGLETS: readonly Onglet[] = ['resume', 'details', 'calendrier', 'classement']
 
 interface Props {
   // toutes les parties du jour du joueur (numéro -> résumé), et le numéro d'aujourd'hui
@@ -37,7 +35,13 @@ interface Props {
 
 export function Statistiques({ historique, aujourdhui, dernier, enPlus }: Props) {
   const textes = useTextes()
-  const [onglet, setOnglet] = useState<Onglet>('resume')
+  // le dernier onglet choisi, lu une fois (depuis web.9.7), sinon le résumé
+  const [onglet, setOngletAffiche] = useState<Onglet>(() => lireVues().onglet ?? 'resume')
+  // changer d'onglet, et le retenir pour la prochaine visite
+  function setOnglet(nouveau: Onglet) {
+    setOngletAffiche(nouveau)
+    retenirVues({ onglet: nouveau })
+  }
   const id = useId()
 
   // ← et → : l'onglet d'avant ou d'après, en boucle ; Début et Fin : le premier ou le dernier

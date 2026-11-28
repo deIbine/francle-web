@@ -12,7 +12,7 @@ import { regionDuNumero } from './domaine/regionDuJour.ts'
 import type { Resultat } from './domaine/statistiques.ts'
 import { CLE } from './sauvegarde.ts'
 
-// la veille (n° 1) : trouvée du premier coup, silhouette tournée -> 7 points
+// la veille (n° 1) : trouvée du premier coup, silhouette tournée -> 8 points (les modes ne comptent plus)
 function avecUnePartieHier() {
   localStorage.setItem(
     CLE,
@@ -20,7 +20,7 @@ function avecUnePartieHier() {
   )
 }
 
-// le lien d'un ami qui a trouvé la région de la veille en 3 essais (4 points), envoyé ce jour (n° 2)
+// le lien d'un ami qui a trouvé la région de la veille en 3 essais (6 points), envoyé ce jour (n° 2)
 const AMI = new Map<number, Resultat>([[1, { etat: 'gagnee', essais: 3, modes: { rotation: false, cachee: false } }]])
 const FRAGMENT = '#bilan=' + coder(AMI, 2)
 
@@ -70,7 +70,7 @@ describe('Arriver par le lien d’un ami', () => {
     render(<App />)
     const fenetre = screen.getByRole('dialog', { name: 'Comparaison' })
     expect(within(fenetre).getByText('Le bilan de ton ami, envoyé le 14 octobre 2026.')).toBeDefined()
-    expect(ligne(fenetre, 'Points depuis toujours')).toEqual(['7 ★ (meilleur)', '4'])
+    expect(ligne(fenetre, 'Points depuis toujours')).toEqual(['8 ★ (meilleur)', '6'])
     // moins d'essais, c'est mieux
     expect(ligne(fenetre, 'Essais par victoire')).toEqual(['1 ★ (meilleur)', '3'])
     // le nombre de parties n'est ni bien ni mal

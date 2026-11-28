@@ -59,8 +59,60 @@ async function ongletClassement() {
   await joueur.click(screen.getByRole('button', { name: 'Voir les statistiques' }))
   const fenetre = screen.getByRole('dialog', { name: 'Statistiques' })
   await joueur.click(within(fenetre).getByRole('tab', { name: 'Classement' }))
+  // « Ma ligue » : sans choix retenu, un joueur sans ligue arrive sur « Public » (depuis web.9.7)
+  await joueur.click(within(fenetre).getByRole('button', { name: 'Ma ligue' }))
   return { joueur, onglet: within(fenetre).getByRole('tabpanel') }
 }
+
+// la vue choisie du classement : le bouton enfoncé
+const vueChoisie = (fenetre: HTMLElement) =>
+  within(fenetre)
+    .getAllByRole('button', { pressed: true })
+    .map((bouton) => bouton.textContent)
+
+// web.9.7 : la fenêtre rouvre sur le dernier onglet et la dernière vue choisis ; sans choix, « Public » sans ligue
+describe('Les vues retenues', () => {
+  async function ouvrirStatistiques(joueur: ReturnType<typeof userEvent.setup>) {
+    await joueur.click(screen.getByRole('button', { name: 'Voir les statistiques' }))
+    return screen.getByRole('dialog', { name: 'Statistiques' })
+  }
+
+  it('sans profil, le classement s’ouvre sur « Public »', async () => {
+    const joueur = userEvent.setup()
+    render(<App />)
+    const fenetre = await ouvrirStatistiques(joueur)
+    await joueur.click(within(fenetre).getByRole('tab', { name: 'Classement' }))
+    expect(vueChoisie(fenetre)).toEqual(['Public'])
+  })
+
+  it('avec un profil sans ligue, « Public » dès que le serveur l’a dit', async () => {
+    await profil('Zoé', true)
+    const joueur = userEvent.setup()
+    render(<App />)
+    const fenetre = await ouvrirStatistiques(joueur)
+    await joueur.click(within(fenetre).getByRole('tab', { name: 'Classement' }))
+    await waitFor(() => expect(vueChoisie(fenetre)).toEqual(['Public']))
+  })
+
+  it('avec une ligue, « Ma ligue » ; puis le dernier onglet et la dernière vue, à la visite suivante', async () => {
+    const zoe = await profil('Zoé', true)
+    await pour(zoe.code, '/ligues', { nom: 'La famille' })
+    const joueur = userEvent.setup()
+    const { unmount } = render(<App />)
+    let fenetre = await ouvrirStatistiques(joueur)
+    await joueur.click(within(fenetre).getByRole('tab', { name: 'Classement' }))
+    expect(await within(fenetre).findByRole('heading', { name: 'La famille' })).toBeDefined()
+    expect(vueChoisie(fenetre)).toEqual(['Ma ligue'])
+    await joueur.click(within(fenetre).getByRole('button', { name: 'Public' }))
+    unmount()
+
+    // le lendemain (une nouvelle visite) : le classement, sur « Public »
+    render(<App />)
+    fenetre = await ouvrirStatistiques(joueur)
+    expect(within(fenetre).getByRole('tab', { name: 'Classement' }).getAttribute('aria-selected')).toBe('true')
+    expect(vueChoisie(fenetre)).toEqual(['Public'])
+  })
+})
 
 describe('L’onglet Classement', () => {
   // web.9.4.3 : un bouton qui ouvre les réglages sur le profil (avant, un texte renvoyait aux « réglages (⚙️) »)
@@ -75,7 +127,7 @@ describe('L’onglet Classement', () => {
 
   it('créer une ligue : son classement du mois, son code et ses membres', async () => {
     await profil('Zoé', true)
-    // une partie gagnée hier en 1 essai : 6 points, envoyée au profil à l'ouverture de la page
+    // une partie gagnée hier en 1 essai : 8 points, envoyée au profil à l'ouverture de la page
     localStorage.setItem(CLE, JSON.stringify({ 1: { regions: [regionDuNumero(1).id], etat: 'gagnee' } }))
     const { joueur, onglet } = await ongletClassement()
     await joueur.type(await within(onglet).findByLabelText('Nom de la ligue'), 'La famille')
@@ -86,9 +138,9 @@ describe('L’onglet Classement', () => {
     expect(within(onglet).getByRole('heading', { name: 'octobre 2026' })).toBeDefined()
     const tableau = await within(onglet).findByRole('table', { name: /^Classement de «.La famille.», octobre 2026$/ })
     const [, ligne] = within(tableau).getAllByRole('row')
-    // rang 1, Zoé (toi), sa moyenne et ses parties dessous, puis 6 points (\s : l'espace insécable, gardé dans
+    // rang 1, Zoé (toi), sa moyenne et ses parties dessous, puis 8 points (\s : l'espace insécable, gardé dans
     // textContent)
-    expect(ligne.textContent).toMatch(/^1Zoé \(toi\)moyenne 6 · 1\spartie6$/)
+    expect(ligne.textContent).toMatch(/^1Zoé \(toi\)moyenne 8 · 1\spartie8$/)
     expect(within(onglet).getByText(/^Code\s: [A-Z2-9]{6}$/)).toBeDefined()
     expect(within(onglet).getByRole('button', { name: 'Envoyer le lien 🔗' })).toBeDefined()
     // et axe n'y trouve rien qui gêne un lecteur d'écran ou le clavier (voir Accessibilite.test.tsx)

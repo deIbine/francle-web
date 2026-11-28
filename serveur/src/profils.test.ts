@@ -101,8 +101,8 @@ describe('Les parties d’un profil', () => {
     await demander('POST', '/profil/parties', { v: 1, parties: [gagnee(2, 2)] }, profil.code)
     const parties = lignes('parties_profil')
     expect(parties.map((partie) => [partie.jour, partie.points])).toEqual([
-      [1, 6],
-      [2, 5],
+      [1, 8],
+      [2, 7],
     ])
     // les parties d'un profil ne se mêlent pas aux parties anonymes
     expect(lignes('parties')).toEqual([])

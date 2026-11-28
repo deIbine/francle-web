@@ -62,8 +62,8 @@ describe('POST /parties', () => {
     expect(Object.keys(ligne).sort()).toEqual(['jour', 'partie', 'points', 'tirage'])
     expect(ligne.tirage).toBe(tirage('a'))
     expect(ligne.jour).toBe(JOUR)
-    // victoire en 2 essais : 5 points, + 1 pour 🌀
-    expect(ligne.points).toBe(6)
+    // victoire en 2 essais : 7 points ; 🌀 n'en rapporte plus (depuis web.9.7)
+    expect(ligne.points).toBe(7)
     expect(JSON.parse(ligne.partie as string)).toEqual({
       jour: JOUR,
       regions: [AUTRES[0], CIBLE.id],
@@ -79,8 +79,8 @@ describe('POST /parties', () => {
     await envoyer([gagnee('a', 1, { bonus })])
     const lignes = base.lignes()
     expect(lignes).toHaveLength(1)
-    // 6 points pour la victoire en 1 essai, + 2 pour le bonus entièrement trouvé
-    expect(lignes[0].points).toBe(8)
+    // 8 points pour la victoire en 1 essai, + 2 pour le bonus entièrement trouvé
+    expect(lignes[0].points).toBe(10)
   })
 
   it('ne déplace pas une partie vers un autre jour', async () => {
@@ -138,8 +138,8 @@ describe('GET /chiffres/<jour>', () => {
       joueurs: 4,
       victoires: 3,
       repartition: [1, 0, 2, 0, 0, 0],
-      // perdue : 0 ; victoire en 3 : 4 ; en 3 avec 🌀 et 🙈 : 6 ; en 1 : 6
-      points: [1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0],
+      // perdue : 0 ; victoire en 3 : 6 ; en 3 avec 🌀 et 🙈 : 6 aussi ; en 1 : 8
+      points: [1, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0],
     })
   })
 

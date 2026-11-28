@@ -7,6 +7,7 @@ Le texte à partager à la fin de la partie, à la Worldle : le numéro, le scor
     🟩🟩🟩🟩🟩🎉
     🗺️ 9/12                  (le bonus des départements, une fois fini : 9 trouvés sur 12 ; suivi de 💪 dans sa
                               version difficile)
+    ⭐ 7/10                   (le score Francle de la partie, celui des classements : depuis web.9.7)
     https://deibine.github.io/francle-web/
 
 Les carrés s'inspirent de generateSquareCharacters (src/domain/geography.ts de Worldle,
@@ -16,6 +17,7 @@ moins 10 %, et du blanc pour compléter. Ni les noms des régions, ni les indice
 import { EMOJIS } from './geographie.ts'
 import { ESSAIS_MAX, type Partie } from './partie.ts'
 import type { Langue } from './regions.ts'
+import { POINTS_MAX, points } from './score.ts'
 import type { ScoreBonus } from './statistiques.ts'
 
 // les modes difficiles avec lesquels la partie a été jouée : fixés au premier essai
@@ -81,6 +83,10 @@ export function textePartage(
   if (bonus !== undefined) {
     lignes.push(`🗺️ ${bonus.score}/${bonus.total}` + (bonus.difficile ? ' 💪' : ''))
   }
+  // le score Francle (depuis web.9.7) : le même nombre que la fenêtre des statistiques et les classements, calculé par
+  // score.ts. Un bonus pas fini (bonus undefined) ne compte pas encore, comme dans les statistiques
+  const resultat = { etat: partie.etat, essais: partie.essais.length, bonus }
+  lignes.push(`⭐ ${points(resultat)}/${POINTS_MAX}`)
   const titre = [`#Francle ${NUMERO[langue](numero)}`, score(partie), emojisModes(modes)].filter(
     (morceau) => morceau !== '',
   )

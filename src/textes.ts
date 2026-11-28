@@ -240,7 +240,7 @@ const fr = {
     calendrier: 'Calendrier',
     score: 'Score Francle',
     scoreAide:
-      'Jusqu’à 10 points par partie du jour : 6 pour une région trouvée du premier coup… 1 au sixième essai, jusqu’à 2 pour le bonus, 1 par mode difficile.',
+      'Jusqu’à 10 points par partie du jour : 8 pour une région trouvée du premier coup… 3 au sixième essai, et jusqu’à 2 pour le bonus (1 dès la moitié des départements, 2 pour tous).',
     scoreDuJour: (points: number) => `Partie du jour : ${points}/10 points`,
     moisEnCours: 'Ce mois-ci',
     depuisToujours: 'Depuis toujours',
@@ -757,7 +757,8 @@ const en: Textes = {
     details: 'Details',
     calendrier: 'Calendar',
     score: 'Francle score',
-    scoreAide: 'Up to 10 points per daily game: 6 for a region found on the first try… 1 on the sixth, up to 2 for the bonus, 1 per hard mode.',
+    scoreAide:
+      'Up to 10 points per daily game: 8 for a region found on the first try… 3 on the sixth, and up to 2 for the bonus (1 for half the departments, 2 for all of them).',
     scoreDuJour: (points: number) => `Today’s game: ${points}/10 points`,
     moisEnCours: 'This month',
     depuisToujours: 'All time',
