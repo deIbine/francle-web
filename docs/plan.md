@@ -100,7 +100,7 @@ l'autre, et le web n'a plus à rester égal au Java.
    Cloudflare Workers + D1, dans `serveur/` du même dépôt), web.9.3 des ligues entre amis et un classement public
    protégé. Détail plus bas dans « Les statistiques des joueurs (web.9) ».
 
-## Où on en est (mis à jour le 29 novembre 2026 : web.9.7 en ligne, points recalculés)
+## Où on en est (mis à jour le 29 novembre 2026 : web.9.7 en ligne, points recalculés, web.9.7.3)
 
 **Le 29 novembre 2026** (détail : « Les améliorations du 28 novembre 2026 (web.9.7) », et sa sous-section « La CI
 bloquée, et le lancement à la main ») :
@@ -117,7 +117,9 @@ bloquée, et le lancement à la main ») :
   barème.
 - Le classement public, au nouveau barème : octobre, Daronne 77, Daron 50, Saulé 45 ; novembre, Daron 213, Daronne
   206, Saulé 31. L'ordre n'a pas changé (les totaux montent : le barème donne plus pour une victoire).
-- Rien d'autre en cours.
+- **web.9.7.3** : un test instable vu en CI (la suppression du profil) cachait un vrai défaut : un refus du serveur
+  (401) pour un ANCIEN code faisait oublier le profil ACTUEL. Corrigé (voir « Un refus qui arrive en retard » plus
+  bas).
 
 
 ### À faire sur le PC (rien depuis le 9 novembre 2026)
@@ -2111,6 +2113,25 @@ ligne, et la base n'était pas recalculée.
   retire ensuite.
 - **Le 29 novembre 2026** : Actions réactivé ; #108 fusionnée, la CI de `main` partie d'elle-même ; recalcul fait
   (172 parties) ; étiquette `web-9.7` ; l'étape du recalcul retirée à web.9.7.2 (le script reste, inerte).
+
+### Un refus qui arrive en retard (web.9.7.3, le 29 novembre 2026)
+
+Pendant la CI de web.9.7.2, le test « après confirmation, le profil et ses parties sont effacés » a échoué une fois
+(réussi à la relance, jamais vu sur le PC) : « Créer mon profil » réapparaissait alors que le profil était encore dans
+la base. La cause : `perdreProfil()` (`src/profil.ts`) oubliait le profil rangé dans le navigateur à **n'importe
+quelle** réponse 401, sans regarder avec quel code la requête était partie. Une requête du test précédent (« retrouve
+le profil », partie avec l'ancien code, refusé depuis « Retrouver mon profil ») revenait pendant ce test, et lui
+faisait oublier son profil tout neuf.
+
+Chez un joueur, rare mais réel : juste après « Retrouver mon profil », ou avec deux onglets, une requête en route avec
+l'ancien code faisait oublier le profil qu'il venait de retrouver (« Ton profil n'est plus reconnu »).
+
+- **Correctif** : `perdreProfil(rejete)` reçoit le profil de la requête refusée, et n'oublie le profil rangé que si
+  c'est le même code. Les deux appels (`src/envoi.ts`, `src/ligue.ts`) lui passent le leur ; une requête sans profil
+  (une ligue vue par son code d'invitation) n'oublie rien.
+- **Tests** (520) : un refus pour l'ancien code garde le profil retrouvé (il échoue sans le correctif) ; un refus pour
+  le code actuel le fait toujours oublier.
+- Aucun changement d'affichage, ni du serveur, ni de la base.
 
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 

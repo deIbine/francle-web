@@ -67,10 +67,13 @@ export function ecrireProfil(etat: EtatProfil, stockage: Storage = localStorage)
   window.dispatchEvent(new Event(CHANGEMENT))
 }
 
-// le serveur ne reconnaît plus le code : on oublie le profil, en gardant son pseudo pour le dire au joueur
-export function perdreProfil(stockage: Storage = localStorage): void {
+// le serveur ne reconnaît plus le code : on oublie le profil, en gardant son pseudo pour le dire au joueur.
+// rejete : le profil avec lequel la requête refusée est partie. On n'oublie le profil rangé que si c'est le même code
+// (depuis web.9.7.3) : une réponse peut revenir APRÈS que le profil a changé (« Retrouver mon profil » donne un nouveau
+// code, ou un autre onglet), et un refus de l'ancien code ne dit rien du nouveau
+export function perdreProfil(rejete: Profil, stockage: Storage = localStorage): void {
   const etat = lireProfil(stockage)
-  if (estProfil(etat)) {
+  if (estProfil(etat) && etat.code === rejete.code) {
     ecrireProfil({ perdu: etat.pseudo }, stockage)
   }
 }

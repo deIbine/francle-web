@@ -99,7 +99,7 @@ async function envoyerAuProfil(): Promise<void> {
       profil,
     )
     if (reponse.status === 401) {
-      perdreProfil()
+      perdreProfil(profil)
       return
     }
     if (!reponse.ok) {

@@ -35,8 +35,9 @@ async function appeler<T>(
 ): Promise<{ statut: number; corps: T } | undefined> {
   try {
     const reponse = await demander(chemin, options, profil)
-    if (reponse.status === 401) {
-      perdreProfil()
+    // sans profil (une ligue vue par son code d'invitation), rien à oublier
+    if (reponse.status === 401 && profil !== undefined) {
+      perdreProfil(profil)
     }
     return { statut: reponse.status, corps: reponse.status === 204 ? (undefined as T) : ((await reponse.json()) as T) }
   } catch {

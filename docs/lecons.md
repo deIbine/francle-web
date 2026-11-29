@@ -2578,3 +2578,27 @@ classement (web.9.4.2), la ligue et l'invitation (web.9.4.3).
 - **Comment le penser** : deux protections valent mieux qu'une : le témoin protège si l'étape tourne encore, le
   retrait de l'étape protège si le témoin disparaissait. Et on retire l'échafaudage après avoir vu la preuve, pas
   avant.
+
+## web.9.7.3 Un refus qui arrive en retard
+
+### Un test instable peut cacher un vrai défaut
+
+- **Pourquoi** : un test qui échoue une fois sur la CI et jamais sur le PC, on est tenté de le relancer et d'oublier.
+  Ici, il montrait un défaut que des joueurs pouvaient rencontrer : un profil tout juste retrouvé, oublié aussitôt.
+- **Comment le faire** : lire ce que le test a vraiment vu (la ligne encore dans la base, alors que l'écran disait
+  « supprimé ») ; chercher tous les chemins qui mènent à cet écran (ici, `perdreProfil`, pas seulement la
+  suppression) ; puis écrire un petit test qui provoque exprès le cas soupçonné, et vérifier qu'il échoue sans le
+  correctif. Ralentir le serveur au hasard n'avait rien montré : c'est la lecture du code qui a trouvé.
+- **Comment le penser** : un test « instable » est souvent un test qui dit vrai de temps en temps. Avant de relancer,
+  se demander ce qui devrait être impossible dans ce qu'il a vu.
+
+### Une réponse décrit le monde au moment de la question
+
+- **Pourquoi** : `perdreProfil()` oubliait le profil rangé MAINTENANT, à cause d'un refus portant sur le code d'AVANT
+  (« Retrouver mon profil » en donne un nouveau).
+- **Comment le faire** : passer à la réaction ce sur quoi la question portait (le profil de la requête), et ne réagir
+  que si c'est encore la situation actuelle (le même code). C'est comme en Java un « compare-and-set » : on n'écrit
+  que si la valeur est encore celle qu'on a lue.
+- **Comment le penser** : avec une réponse asynchrone (`await`, `fetch`), se demander : « et si le monde avait changé
+  entre la question et la réponse ? ». C'est la même idée que le recalcul de web.9.7 (« WHERE partie = ce qu'on a
+  lu »).

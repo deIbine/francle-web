@@ -11,7 +11,8 @@ import { traiter } from '../serveur/src/serveur.ts'
 import App from './App.tsx'
 import { regionDuNumero } from './domaine/regionDuJour.ts'
 import { synchroniser } from './envoi.ts'
-import { CLE_PROFIL, lireProfil } from './profil.ts'
+import { estMasque } from './ligue.ts'
+import { CLE_PROFIL, lireProfil, restaurerProfil, type Profil } from './profil.ts'
 import { CLE_REGLAGES } from './reglages.ts'
 import { CLE } from './sauvegarde.ts'
 
@@ -144,5 +145,30 @@ describe('Les envois au profil', () => {
     expect(lireProfil()).toEqual({ perdu: 'Fantôme' })
     const { reglages } = await ouvrirReglages()
     expect(within(reglages).getByText(/Ton profil « Fantôme » n’est plus reconnu/)).toBeDefined()
+  })
+})
+
+// web.9.7.3 : un refus (401) qui revient APRÈS que le profil a changé ne doit pas faire oublier le nouveau. Vu en CI :
+// une requête du test « retrouve le profil » (partie avec l'ancien code) revenait pendant le test suivant, et lui
+// faisait oublier son profil tout neuf. Chez un joueur : juste après « Retrouver mon profil », ou avec deux onglets
+describe('Un refus qui arrive en retard', () => {
+  it('un refus pour l’ancien code ne fait pas oublier le profil retrouvé', async () => {
+    const { reglages } = await creerProfil('Loutre')
+    const secours = within(await within(reglages).findByRole('status')).getByText(/^[A-Z2-9]{4}-/).textContent!
+    const ancien = lireProfil() as Profil
+    // « Retrouver mon profil » (sur un autre appareil, ou ici) : un nouveau code, l'ancien ne marche plus
+    const retrouve = await restaurerProfil(secours)
+    expect(retrouve).toMatchObject({ pseudo: 'Loutre' })
+    localStorage.setItem(CLE_PROFIL, JSON.stringify(retrouve))
+    // une requête partie avec l'ancien code revient refusée
+    expect(await estMasque(ancien)).toBeUndefined()
+    expect(lireProfil()).toEqual(retrouve)
+  })
+
+  it('un refus pour le code actuel le fait toujours oublier', async () => {
+    const profil = { id: 'x', pseudo: 'Fantôme', code: 'f'.repeat(32) }
+    localStorage.setItem(CLE_PROFIL, JSON.stringify(profil))
+    expect(await estMasque(profil)).toBeUndefined()
+    expect(lireProfil()).toEqual({ perdu: 'Fantôme' })
   })
 })
