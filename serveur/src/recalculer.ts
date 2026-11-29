@@ -1,6 +1,6 @@
 /*
 Le recalcul des points de la base au nouveau barème (web.9.7) : un script, lancé UNE SEULE FOIS par la CI, juste après
-la publication du Worker (.github/workflows/ci.yml, étape à retirer dans la PR de notes d'après fusion, web.9.7.1).
+la publication du Worker (.github/workflows/ci.yml, étape à retirer dans la PR de notes web.9.7.2).
 
     node src/recalculer.ts            la vraie base (la CI, avec sa clé Cloudflare)
     node src/recalculer.ts --local    la base locale de « wrangler dev » (pour l'essayer sur le PC)
