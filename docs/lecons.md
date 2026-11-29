@@ -2552,3 +2552,29 @@ classement (web.9.4.2), la ligue et l'invitation (web.9.4.3).
   vient d'écrire ; un cas aux deux bornes (1 essai, 6 essais) suffit à départager.
 - **Comment le penser** : une formule est un résumé ; les exemples validés font foi. Un test qui recopie la formule ne
   prouve rien.
+
+## web.9.7.1 et web.9.7.2 La CI bloquée, puis l'étape unique retirée (28 et 29 novembre 2026)
+
+### Un évènement perdu ne se rejoue pas : prévoir un bouton
+
+- **Pourquoi** : pendant la suspension du compte par GitHub, la PR #107 et sa fusion n'ont lancé aucune CI, et GitHub
+  ne rejoue pas ces évènements une fois le compte rétabli. Sans déclencheur manuel, il aurait fallu un commit factice
+  sur `main` pour publier.
+- **Comment le faire** : `workflow_dispatch:` dans `on:` ; les tâches qui publient testent `github.event_name` et
+  `github.ref == 'refs/heads/main'`, pour qu'un lancement à la main sur une branche vérifie sans rien publier. Puis
+  `gh workflow run CI --ref main` (ou l'onglet Actions > « Run workflow »). « HTTP 422: Actions has been disabled for
+  this user » veut dire que le blocage est au niveau du compte : rien à corriger dans le dépôt.
+- **Comment le penser** : une CI qui ne part que sur des évènements dépend de leur livraison ; un bouton manuel est
+  une roue de secours qui ne coûte rien. Le tester sur une branche (où il ne publie rien) avant d'en avoir besoin.
+
+### Une étape unique se retire après avoir lu sa preuve
+
+- **Pourquoi** : le recalcul ne devait se faire qu'une fois. Le témoin de la base l'empêche de se refaire, mais une
+  étape qui tourne à chaque publication pour dire « déjà fait » reste une porte ouverte (et une lecture de la base à
+  chaque fois) pour rien.
+- **Comment le faire** : fusionner, lire le journal de la CI (« Recalcul « bareme-web-9-7 » fait : 172 parties
+  recalculées »), vérifier le résultat de l'extérieur (le classement public), puis seulement retirer l'étape dans la
+  PR suivante. Le script reste dans le dépôt, inerte, pour un futur changement de barème.
+- **Comment le penser** : deux protections valent mieux qu'une : le témoin protège si l'étape tourne encore, le
+  retrait de l'étape protège si le témoin disparaissait. Et on retire l'échafaudage après avoir vu la preuve, pas
+  avant.

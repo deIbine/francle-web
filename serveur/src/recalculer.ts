@@ -1,6 +1,9 @@
 /*
 Le recalcul des points de la base au nouveau barème (web.9.7) : un script, lancé UNE SEULE FOIS par la CI, juste après
-la publication du Worker (.github/workflows/ci.yml, étape à retirer dans la PR de notes web.9.7.2).
+la publication du Worker. Fait le 29 novembre 2026 (172 parties recalculées), puis son étape retirée de la CI
+(.github/workflows/ci.yml, web.9.7.2) : plus rien ne le lance. Il reste ici pour un futur changement de barème (un
+nouveau NOM_DU_RECALCUL, l'étape remise le temps d'une fusion, puis retirée). Relancé tel quel, il ne ferait rien :
+le témoin « bareme-web-9-7 » est dans la base.
 
     node src/recalculer.ts            la vraie base (la CI, avec sa clé Cloudflare)
     node src/recalculer.ts --local    la base locale de « wrangler dev » (pour l'essayer sur le PC)

@@ -100,26 +100,24 @@ l'autre, et le web n'a plus à rester égal au Java.
    Cloudflare Workers + D1, dans `serveur/` du même dépôt), web.9.3 des ligues entre amis et un classement public
    protégé. Détail plus bas dans « Les statistiques des joueurs (web.9) ».
 
-## Où on en est (mis à jour le 28 novembre 2026 : web.9.7 dans `main`, **pas encore en ligne**)
+## Où on en est (mis à jour le 29 novembre 2026 : web.9.7 en ligne, points recalculés)
 
-**Le 28 novembre 2026, au soir** (détail : « Les améliorations du 28 novembre 2026 (web.9.7) », et sa sous-section
-« La CI bloquée, et le lancement à la main ») :
+**Le 29 novembre 2026** (détail : « Les améliorations du 28 novembre 2026 (web.9.7) », et sa sous-section « La CI
+bloquée, et le lancement à la main ») :
 
-- **web.9.7 est fusionné dans `main`** (PR #107, squash `94d3c5b`, par l'utilisateur, sans CI), mais **rien n'est en
-  ligne** : le site, le serveur et la base sont encore dans la version de web.9.6 (ancien barème), cohérente.
-- **GitHub Actions est désactivé pour le compte** (« HTTP 422: Actions has been disabled for this user »), depuis une
-  suspension de quelques instants par GitHub, vers 14 h 50 UTC. L'utilisateur a changé son mot de passe et reconnecté
-  `gh` ; **seul le support de GitHub peut réactiver Actions** (message préparé, à envoyer par l'utilisateur).
-- **Ce qui reste, dans l'ordre** :
-  1. Actions réactivé par le support ; vérifier que la CI de la PR #108 (web.9.7.1, le lancement à la main) démarre et
-     passe au vert ;
-  2. fusionner la PR #108 (sur l'accord de l'utilisateur) : la CI de `main` publie le site et le serveur, applique la
-     migration 0005, puis **recalcule les points une seule fois** ; lire son journal (« Recalcul « bareme-web-9-7 »
-     fait : N parties recalculées ») et vérifier le classement public ;
-  3. si la CI de `main` ne part pas d'elle-même : `gh workflow run CI --ref main` ;
-  4. l'étiquette `web-9.7`, la branche de #108 supprimée ;
-  5. la PR de notes **web.9.7.2** : **retirer l'étape `node src/recalculer.ts`** de `.github/workflows/ci.yml` (le
-     recalcul ne doit se faire qu'une fois), noter la fusion et le résultat du recalcul.
+- **GitHub Actions est reparti** (réactivé pour le compte, après la suspension du 28 novembre) ; la CI lancée à la main
+  sur la branche de la PR #108 est passée au vert, sans rien publier (hors `main`, comme prévu).
+- **La PR #108 (web.9.7.1) est fusionnée** (squash `182f49e`) : la CI de `main` est partie d'elle-même, et a tout
+  publié : le site, la migration 0005, le Worker, puis **le recalcul unique** : « Parties anonymes : 87 lues, 86 à
+  recalculer. Parties des profils : 87 lues, 86 à recalculer. Recalcul « bareme-web-9-7 » fait : 172 parties
+  recalculées. »
+- **L'étiquette `web-9.7`** est posée sur `182f49e` ; la branche de #108 est supprimée.
+- **web.9.7.2 (cette PR de notes) retire l'étape du recalcul** de la CI : il ne se refera plus, et le témoin de la base
+  l'empêcherait de toute façon. Le script `serveur/src/recalculer.ts` reste dans le dépôt pour un futur changement de
+  barème.
+- Le classement public, au nouveau barème : octobre, Daronne 77, Daron 50, Saulé 45 ; novembre, Daron 213, Daronne
+  206, Saulé 31. L'ordre n'a pas changé (les totaux montent : le barème donne plus pour une victoire).
+- Rien d'autre en cours.
 
 
 ### À faire sur le PC (rien depuis le 9 novembre 2026)
@@ -2111,6 +2109,8 @@ ligne, et la base n'était pas recalculée.
   démarre-t-elle ?), et sa fusion lance la CI de `main`, recalcul compris.
 - **L'étape du recalcul reste** jusqu'à ce que son journal dise « Recalcul fait » ; la PR de notes **web.9.7.2** la
   retire ensuite.
+- **Le 29 novembre 2026** : Actions réactivé ; #108 fusionnée, la CI de `main` partie d'elle-même ; recalcul fait
+  (172 parties) ; étiquette `web-9.7` ; l'étape du recalcul retirée à web.9.7.2 (le script reste, inerte).
 
 ## Les améliorations à reprendre (relevées le 16 octobre 2026)
 
