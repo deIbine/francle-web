@@ -87,9 +87,9 @@ jobs:
       - run: npm ci
       - run: npm run migrer
       - run: npm run publier
-      # Le recalcul des points au barème de web.9.7 (node src/recalculer.ts) se lançait ici : fait une seule fois, le
-      # 29 novembre 2026 (172 parties), puis l'étape retirée (web.9.7.2). Un futur changement de barème : un nouveau
-      # nom de témoin dans serveur/src/recalcul.ts, l'étape remise le temps d'une fusion, puis retirée
+      # Le recalcul des points au barème de web.9.7 s'est lancé ici une seule fois, le 29 novembre 2026 (172 parties) :
+      # l'étape a été retirée à web.9.7.2, et le script lui-même à web.9.7.4 (il reste dans l'historique de git, et
+      # son témoin dans la table recalculs de la base)
 
   publier:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')

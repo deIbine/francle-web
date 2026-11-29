@@ -113,8 +113,9 @@ bloquée, et le lancement à la main ») :
   recalculées. »
 - **L'étiquette `web-9.7`** est posée sur `182f49e` ; la branche de #108 est supprimée.
 - **web.9.7.2 (cette PR de notes) retire l'étape du recalcul** de la CI : il ne se refera plus, et le témoin de la base
-  l'empêcherait de toute façon. Le script `serveur/src/recalculer.ts` reste dans le dépôt pour un futur changement de
-  barème.
+  l'empêcherait de toute façon. **web.9.7.4** retire aussi le script (`serveur/src/recalcul.ts`, `recalculer.ts` et
+  leurs tests) : il reste dans l'historique de git, à l'étiquette `web-9.7`. La table témoin `recalculs` (migration
+  0005) reste dans la base : une migration appliquée ne se retire pas.
 - Le classement public, au nouveau barème : octobre, Daronne 77, Daron 50, Saulé 45 ; novembre, Daron 213, Daronne
   206, Saulé 31. L'ordre n'a pas changé (les totaux montent : le barème donne plus pour une victoire).
 - **web.9.7.3** : un test instable vu en CI (la suppression du profil) cachait un vrai défaut : un refus du serveur
@@ -2112,7 +2113,8 @@ ligne, et la base n'était pas recalculée.
 - **L'étape du recalcul reste** jusqu'à ce que son journal dise « Recalcul fait » ; la PR de notes **web.9.7.2** la
   retire ensuite.
 - **Le 29 novembre 2026** : Actions réactivé ; #108 fusionnée, la CI de `main` partie d'elle-même ; recalcul fait
-  (172 parties) ; étiquette `web-9.7` ; l'étape du recalcul retirée à web.9.7.2 (le script reste, inerte).
+  (172 parties) ; étiquette `web-9.7` ; l'étape du recalcul retirée à web.9.7.2, puis le script à web.9.7.4
+  (demandé par l'utilisateur ; récupérable dans l'historique de git, à l'étiquette `web-9.7`).
 
 ### Un refus qui arrive en retard (web.9.7.3, le 29 novembre 2026)
 

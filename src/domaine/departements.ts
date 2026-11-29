@@ -14,8 +14,8 @@ Vite transforme le JSON importé en objet JavaScript au moment de la constructio
 d'erreur possible à l'exécution, contrairement au Java qui lit sa ressource au premier appel (Decoupage.java).
 
 with { type: 'json' } (depuis web.9.7) : Node, lui, refuse d'importer un JSON sans cette mention. Elle permet de
-lancer les règles du jeu directement avec Node, sans Vite : le recalcul des points du serveur (serveur/src/recalculer.ts)
-s'en sert. Vite et wrangler la comprennent aussi.
+lancer les règles du jeu directement avec Node, sans Vite (le recalcul des points de web.9.7 s'en est servi ; un
+« node -e » pour lire les statistiques aussi). Vite et wrangler la comprennent aussi.
  */
 import donnees from './departements.json' with { type: 'json' }
 import { mots, simplifier } from './recherche.ts'
