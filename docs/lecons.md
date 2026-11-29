@@ -2602,3 +2602,15 @@ classement (web.9.4.2), la ligue et l'invitation (web.9.4.3).
 - **Comment le penser** : avec une réponse asynchrone (`await`, `fetch`), se demander : « et si le monde avait changé
   entre la question et la réponse ? ». C'est la même idée que le recalcul de web.9.7 (« WHERE partie = ce qu'on a
   lu »).
+
+## web.9.7.4 Retirer un outil qui a servi
+
+### Un outil d'une fois quitte le dépôt, pas l'histoire
+
+- **Pourquoi** : le script du recalcul n'avait plus rien à faire (son étape retirée de la CI, son témoin dans la base).
+  Gardé, il restait du code à lire, à tester et à maintenir à chaque changement du barème, pour rien.
+- **Comment le faire** : `git rm` du script, de ce qu'il était seul à utiliser (`recalcul.ts`) et de ses tests ;
+  chercher son nom partout (`grep -rn recalculer`) pour corriger les commentaires qui y renvoient ; ne pas toucher à la
+  migration 0005, déjà appliquée sur la vraie base. Pour le retrouver un jour : `git show web-9.7:serveur/src/recalculer.ts`.
+- **Comment le penser** : git est la mémoire ; le dépôt, c'est ce qui sert aujourd'hui. Une migration, elle, est
+  l'histoire de la base : on n'en retire jamais une qui a tourné.

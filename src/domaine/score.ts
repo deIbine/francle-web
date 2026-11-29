@@ -13,7 +13,8 @@ départements nommés.
 Écrite une seule fois, ici, et reprise partout : la fenêtre des statistiques, le lien de comparaison, les chiffres de
 tous et les classements, que le serveur calcule avec ce même fichier. Deux écrans ne peuvent donc jamais montrer deux
 scores différents pour la même partie. Le serveur range les points dans sa base à l'arrivée de chaque partie : changer
-ce barème demande de recalculer ceux qui y sont déjà (serveur/src/recalculer.ts, lancé une fois par la CI à web.9.7).
+ce barème demande de recalculer ceux qui y sont déjà : fait une fois par la CI à web.9.7 (le script, retiré à web.9.7.4,
+reste dans l'historique de git : serveur/src/recalculer.ts, au commit de l'étiquette web-9.7).
 
 La borne est comparée en nombres entiers (2 × trouvés ≥ total), et non en pourcentages : 6 sur 13 donnerait
 46,15… %, et une comparaison de nombres à virgule peut se tromper d'un cheveu sur une borne.
