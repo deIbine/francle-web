@@ -87,11 +87,9 @@ jobs:
       - run: npm ci
       - run: npm run migrer
       - run: npm run publier
-      # web.9.7 : le recalcul des points déjà rangés au nouveau barème, UNE SEULE FOIS. Après la publication du Worker :
-      # une partie qui arrive pendant le recalcul est déjà comptée au nouveau barème. Le témoin de la base (table
-      # recalculs, migration 0005) l'empêche de se refaire, même si la CI est relancée. Étape à retirer dans la PR de
-      # notes qui suivra, après avoir lu « Recalcul fait » dans le journal (web.9.7.2)
-      - run: node src/recalculer.ts
+      # Le recalcul des points au barème de web.9.7 (node src/recalculer.ts) se lançait ici : fait une seule fois, le
+      # 29 novembre 2026 (172 parties), puis l'étape retirée (web.9.7.2). Un futur changement de barème : un nouveau
+      # nom de témoin dans serveur/src/recalcul.ts, l'étape remise le temps d'une fusion, puis retirée
 
   publier:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
